@@ -1,4 +1,5 @@
 import type { Favorito, Oferta } from "../tipos";
+import { escolherCapa } from "../lojas/capa";
 import { normalizar } from "../lojas/titulos";
 
 /** Queda mínima (em %) para avisar que um favorito entrou em promoção. */
@@ -11,6 +12,7 @@ export function novoFavorito(titulo: string, ofertas: Oferta[], agora: number): 
     titulo,
     menorPreco: melhor?.preco ?? null,
     lojaMenorPreco: melhor?.loja ?? null,
+    imagem: escolherCapa(ofertas),
     adicionadoEm: agora,
     verificadoEm: agora,
   };
@@ -46,6 +48,7 @@ export function verificarFavorito(
       ...favorito,
       menorPreco: novoMinimo ? melhor.preco : anterior,
       lojaMenorPreco: novoMinimo ? melhor.loja : favorito.lojaMenorPreco,
+      imagem: favorito.imagem ?? escolherCapa(ofertas),
       verificadoEm: agora,
     },
     aviso: caiu ? melhor : null,

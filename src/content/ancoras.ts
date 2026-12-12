@@ -41,14 +41,31 @@ function epic(doc: Document): Ancora | null {
   return { elemento: filho ?? botao, posicao: "depois" };
 }
 
-const BUSCADORES: Partial<Record<LojaId, (doc: Document) => Ancora | null>> = {
+function visivel(el: Element): boolean {
+  return el.getBoundingClientRect().width > 0;
+}
+
+// A Nuuvem tem duas caixas de botões (celular e computador): usa a que aparece.
+function nuuvem(doc: Document): Ancora | null {
+  const caixa = [...doc.querySelectorAll(".product-buttons-box")].find(visivel);
+  return caixa ? { elemento: caixa, posicao: "depois" } : null;
+}
+
+function instantgaming(doc: Document): Ancora | null {
+  const painel = doc.querySelector(".panel.item.wide") ?? doc.querySelector(".panel.item");
+  return painel ? { elemento: painel, posicao: "dentroFim" } : null;
+}
+
+const BUSCADORES: Record<LojaId, (doc: Document) => Ancora | null> = {
   steam,
   gog,
   epic,
+  nuuvem,
+  instantgaming,
 };
 
 export function encontrarAncora(loja: LojaId, doc: Document): Ancora | null {
-  return BUSCADORES[loja]?.(doc) ?? null;
+  return BUSCADORES[loja](doc);
 }
 
 export function inserir(hospedeiro: Element, ancora: Ancora): void {

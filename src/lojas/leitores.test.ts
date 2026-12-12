@@ -3,6 +3,42 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { lerEpic, lerGog, lerInstantGaming, lerNuuvem, lerSteam } from "./leitores";
 import { normalizar, pontuar } from "./titulos";
+import { escolherCapa } from "./capa";
+import { limparTitulo } from "../content/detectar";
+import type { Oferta } from "../tipos";
+
+describe("título lido na página", () => {
+  it("tira a plataforma que a Instant Gaming põe no nome", () => {
+    expect(limparTitulo("Hollow Knight - PC & Mac (Steam)")).toBe("Hollow Knight");
+    expect(limparTitulo("Cyberpunk 2077 - PC (GOG.com)")).toBe("Cyberpunk 2077");
+  });
+
+  it("não corta nomes que só começam com PC", () => {
+    expect(limparTitulo("PC Building Simulator")).toBe("PC Building Simulator");
+    expect(limparTitulo("Hades")).toBe("Hades");
+  });
+});
+
+describe("capa", () => {
+  const o = (loja: Oferta["loja"], imagem?: string): Oferta => ({
+    loja,
+    titulo: "x",
+    preco: 1,
+    precoOriginal: null,
+    desconto: 0,
+    url: "u",
+    ...(imagem ? { imagem } : {}),
+  });
+
+  it("prefere a da Steam, mesmo não sendo a mais barata", () => {
+    expect(escolherCapa([o("nuuvem", "n.jpg"), o("steam", "s.jpg")])).toBe("s.jpg");
+  });
+
+  it("usa outra loja quando a Steam não tem", () => {
+    expect(escolherCapa([o("instantgaming"), o("gog", "g.png")])).toBe("g.png");
+    expect(escolherCapa([o("instantgaming")])).toBeNull();
+  });
+});
 
 const fixture = (nome: string) =>
   readFileSync(join(__dirname, "__fixtures__", nome), "utf8");
@@ -29,11 +65,14 @@ describe("leitores das lojas (respostas reais de 12/12/2026)", () => {
       precoOriginal: null,
       desconto: 0,
       url: "https://store.steampowered.com/app/1091500/",
+      imagem:
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg",
     });
   });
 
   it("Epic: preço com desconto e link pt-BR", () => {
-    expect(lerEpic(fixture("epic.json"), "Cyberpunk 2077")).toEqual({
+    const o = lerEpic(fixture("epic.json"), "Cyberpunk 2077");
+    expect(o).toMatchObject({
       loja: "epic",
       titulo: "Cyberpunk 2077",
       preco: 59.97,
@@ -41,6 +80,8 @@ describe("leitores das lojas (respostas reais de 12/12/2026)", () => {
       desconto: 70,
       url: "https://store.epicgames.com/pt-BR/p/cyberpunk-2077",
     });
+    // imagem larga, já pedida em tamanho pequeno à CDN
+    expect(o?.imagem).toMatch(/^https:\/\/cdn1\.epicgames\.com\/.+\?resize=1&w=480/);
   });
 
   it("GOG: prefere o título exato à Ultimate Edition", () => {
@@ -48,6 +89,7 @@ describe("leitores das lojas (respostas reais de 12/12/2026)", () => {
     expect(o?.titulo).toBe("Cyberpunk 2077");
     expect(o?.preco).toBe(59.95);
     expect(o?.url).toBe("https://www.gog.com/pt/game/cyberpunk_2077");
+    expect(o?.imagem).toMatch(/^https:\/\/images\.gog-statics\.com\//);
   });
 
   it("Instant Gaming: ignora DLC, sem estoque e console", () => {

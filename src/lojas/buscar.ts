@@ -20,7 +20,7 @@ async function baixar(url: string): Promise<string> {
 }
 
 const EPIC_QUERY =
-  'query searchStoreQuery($keywords:String,$country:String!,$locale:String){Catalog{searchStore(keywords:$keywords,country:$country,locale:$locale,count:10,category:"games/edition/base"){elements{title productSlug urlSlug catalogNs{mappings(pageType:"productHome"){pageSlug}} offerMappings{pageSlug} price(country:$country){totalPrice{discountPrice originalPrice currencyCode}}}}}}';
+  'query searchStoreQuery($keywords:String,$country:String!,$locale:String){Catalog{searchStore(keywords:$keywords,country:$country,locale:$locale,count:10,category:"games/edition/base"){elements{title productSlug urlSlug catalogNs{mappings(pageType:"productHome"){pageSlug}} offerMappings{pageSlug} keyImages{type url} price(country:$country){totalPrice{discountPrice originalPrice currencyCode}}}}}}';
 
 const BUSCADORES: Record<LojaId, (titulo: string) => Promise<Oferta | null>> = {
   steam: async (t) =>

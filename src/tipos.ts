@@ -7,6 +7,8 @@ export interface Oferta {
   precoOriginal: number | null;
   desconto: number;
   url: string;
+  /** Capa do jogo, quando a loja informa. */
+  imagem?: string;
 }
 
 export interface JogoDetectado {
@@ -19,6 +21,7 @@ export interface Favorito {
   titulo: string;
   menorPreco: number | null;
   lojaMenorPreco: LojaId | null;
+  imagem?: string | null;
   adicionadoEm: number;
   verificadoEm: number | null;
 }

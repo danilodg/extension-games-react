@@ -18,10 +18,12 @@ function oferta(
   preco: number,
   original: number | null,
   url: string,
+  imagem?: string,
 ): Oferta {
   const p = arred(preco);
   const o = original !== null && original > p ? arred(original) : null;
-  return { loja, titulo, preco: p, precoOriginal: o, desconto: desconto(p, o), url };
+  const base: Oferta = { loja, titulo, preco: p, precoOriginal: o, desconto: desconto(p, o), url };
+  return imagem ? { ...base, imagem } : base;
 }
 
 // ---------- Steam (api/storesearch, cc=br, valores em centavos) ----------
@@ -44,6 +46,7 @@ export function lerSteam(json: string, alvo: string): Oferta | null {
     item.price.final / 100,
     item.price.initial / 100,
     `https://store.steampowered.com/app/${item.id}/`,
+    `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${item.id}/header.jpg`,
   );
 }
 
@@ -63,6 +66,15 @@ interface ItemEpic {
   catalogNs?: { mappings?: { pageSlug: string }[] | null } | null;
   offerMappings?: { pageSlug: string }[] | null;
   price?: { totalPrice?: { discountPrice: number; originalPrice: number; currencyCode: string } } | null;
+  keyImages?: { type: string; url: string }[] | null;
+}
+
+function imagemEpic(item: ItemEpic): string | undefined {
+  const img =
+    item.keyImages?.find((k) => k.type === "OfferImageWide") ??
+    item.keyImages?.find((k) => k.type === "DieselStoreFrontWide");
+  // a CDN da Epic redimensiona pela URL; a original passa de 2000 px
+  return img ? `${img.url}?resize=1&w=480&h=270&quality=medium` : undefined;
 }
 
 export function lerEpic(json: string, alvo: string): Oferta | null {
@@ -83,6 +95,7 @@ export function lerEpic(json: string, alvo: string): Oferta | null {
     total.discountPrice / 100,
     total.originalPrice / 100,
     `https://store.epicgames.com/pt-BR/p/${slug}`,
+    imagemEpic(item),
   );
 }
 
@@ -90,6 +103,7 @@ export function lerEpic(json: string, alvo: string): Oferta | null {
 interface ItemGog {
   title: string;
   storeLink: string;
+  coverHorizontal?: string;
   price?: {
     finalMoney?: { amount: string; currency: string };
     baseMoney?: { amount: string; currency: string };
@@ -107,6 +121,7 @@ export function lerGog(json: string, alvo: string): Oferta | null {
     Number(item.price.finalMoney.amount),
     item.price.baseMoney ? Number(item.price.baseMoney.amount) : null,
     item.storeLink.replace("gog.com/en/", "gog.com/pt/"),
+    item.coverHorizontal,
   );
 }
 
@@ -124,6 +139,7 @@ interface ItemNuuvem {
   name: string;
   price: number;
   url: string;
+  image_url?: string;
   ga4_item?: { item_category?: string };
 }
 
@@ -139,7 +155,7 @@ export function lerNuuvem(html: string, alvo: string): Oferta | null {
   const pc = itens.filter((i) => i.ga4_item?.item_category === "PC" && i.price > 0);
   const item = escolherMelhor(alvo, pc, (i) => i.name, (i) => i.price);
   if (!item) return null;
-  return oferta("nuuvem", item.name, item.price, null, item.url);
+  return oferta("nuuvem", item.name, item.price, null, item.url, item.image_url);
 }
 
 // ---------- Instant Gaming (HTML da busca com window.searchResults) ----------

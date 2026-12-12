@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import type { Favorito, JogoDetectado, Sugestao } from "./tipos";
+import type { Favorito, JogoDetectado, LojaId, Sugestao } from "./tipos";
+import { escolherCapa } from "./lojas/capa";
 import { formatarPreco, LOJAS } from "./lojas/lojas";
 import { api } from "./ui/mensageiro";
 import { AvisoAfiliado, Estrela, ListaOfertas, SeloLoja, useOfertas } from "./ui/Ofertas";
@@ -8,16 +9,31 @@ import "./popup.css";
 
 type Aba = "pagina" | "buscar" | "favoritos";
 
-function Comparacao({ titulo, lojaAtual }: { titulo: string; lojaAtual?: JogoDetectado["loja"] }) {
+function Comparacao({ titulo, lojaAtual }: { titulo: string; lojaAtual?: LojaId }) {
   const { ofertas, erro, favorito, alternarFavorito } = useOfertas(titulo);
+  const capa = escolherCapa(ofertas);
+  const [capaFalhou, setCapaFalhou] = useState(false);
+  const melhor = ofertas?.[0];
+
   return (
     <>
-      <div className="pj-jogo-topo">
-        <div className="pj-titulo" title={titulo}>
-          {titulo}
+      <div className={`pj-capa${capa && !capaFalhou ? "" : " pj-capa-vazia"}`}>
+        {capa && !capaFalhou && (
+          <img src={capa} alt="" onError={() => setCapaFalhou(true)} />
+        )}
+        <div className="pj-capa-info">
+          <div className="pj-capa-titulo" title={titulo}>
+            {titulo}
+          </div>
+          {melhor && (
+            <div className="pj-capa-preco">
+              a partir de <strong>{formatarPreco(melhor.preco)}</strong> na{" "}
+              {LOJAS[melhor.loja].nome}
+            </div>
+          )}
         </div>
         <button
-          className={`pj-icone-btn${favorito ? " pj-ativo" : ""}`}
+          className={`pj-icone-btn pj-capa-estrela${favorito ? " pj-ativo" : ""}`}
           onClick={alternarFavorito}
           title={favorito ? "Tirar dos favoritos" : "Favoritar e avisar quando baixar"}
           aria-pressed={favorito}
@@ -155,7 +171,11 @@ function AbaFavoritos({ abrir }: { abrir: (titulo: string) => void }) {
     <>
       {favoritos.map((f) => (
         <div key={f.chave} className="pj-fav">
-          {f.lojaMenorPreco ? <SeloLoja loja={f.lojaMenorPreco} /> : null}
+          {f.imagem ? (
+            <img className="pj-fav-capa" src={f.imagem} alt="" />
+          ) : f.lojaMenorPreco ? (
+            <SeloLoja loja={f.lojaMenorPreco} />
+          ) : null}
           <div className="pj-fav-info" onClick={() => abrir(f.titulo)}>
             <div className="pj-titulo">{f.titulo}</div>
             <div className="pj-detalhe">

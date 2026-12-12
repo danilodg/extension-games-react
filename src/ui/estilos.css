@@ -451,3 +451,82 @@
   text-align: center;
   margin: 28px 12px;
 }
+
+/* ---------- capa do jogo no popup ---------- */
+.pj-capa {
+  position: relative;
+  height: 150px;
+  margin-bottom: 12px;
+  border-radius: var(--pj-raio);
+  overflow: hidden;
+  background: linear-gradient(135deg, #1c2030, #0f172a);
+  border: 1px solid var(--pj-borda);
+}
+
+.pj-capa img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pj-capa::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(14, 16, 21, 0) 35%, rgba(14, 16, 21, 0.92) 100%);
+  pointer-events: none;
+}
+
+.pj-capa-vazia {
+  height: 84px;
+}
+
+.pj-capa-info {
+  position: absolute;
+  left: 12px;
+  right: 48px;
+  bottom: 10px;
+  z-index: 1;
+}
+
+.pj-capa-titulo {
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+.pj-capa-preco {
+  font-size: 12px;
+  color: #c9cfdc;
+}
+
+.pj-capa-preco strong {
+  color: var(--pj-verde);
+}
+
+.pj-capa-estrela {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  background: rgba(14, 16, 21, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.pj-capa-estrela:hover {
+  background: rgba(14, 16, 21, 0.85);
+}
+
+/* ---------- miniatura nos favoritos ---------- */
+.pj-fav-capa {
+  flex: none;
+  width: 72px;
+  height: 34px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--pj-cartao-2);
+}

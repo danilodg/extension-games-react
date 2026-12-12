@@ -36,12 +36,12 @@ const REGRAS: Regra[] = [
 
 // Sufixos que as lojas põem no título da página e não fazem parte do nome do jogo.
 const SUFIXOS = [
-  /\s+-\s+PC\s*\(.*\)$/i,
+  /\s+[-–]\s+PC(\s.*)?$/i, // Instant Gaming: "Hollow Knight - PC & Mac (Steam)"
   /\s+\(PC\)$/i,
-  /\s+-\s+(Steam|GOG\.com|Epic Games)$/i,
+  /\s+[-–]\s+(Steam|GOG\.com|Epic Games)$/i,
 ];
 
-function limpar(titulo: string): string {
+export function limparTitulo(titulo: string): string {
   let t = titulo.replace(/\s+/g, " ").trim();
   for (const s of SUFIXOS) t = t.replace(s, "");
   return t;
@@ -52,7 +52,7 @@ export function detectarJogo(url: string, doc: Document): JogoDetectado | null {
   if (!regra) return null;
   for (const seletor of regra.seletores) {
     const texto = doc.querySelector(seletor)?.textContent;
-    if (texto && texto.trim()) return { loja: regra.loja, titulo: limpar(texto) };
+    if (texto && texto.trim()) return { loja: regra.loja, titulo: limparTitulo(texto) };
   }
   return null;
 }
