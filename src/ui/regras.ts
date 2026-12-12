@@ -59,3 +59,20 @@ export function resumoFavorito(f: Favorito): ResumoFavorito {
     queda: baixou && anterior ? Math.round((1 - atual.preco / anterior) * 100) : 0,
   };
 }
+
+/**
+ * Favoritos para a faixa "Seus favoritos em promoção": os que baixaram na última
+ * verificação ou cuja melhor oferta está com desconto. Os que baixaram vêm
+ * primeiro; depois, do maior desconto para o menor.
+ */
+export function favoritosEmPromocao(favoritos: Favorito[]): Favorito[] {
+  const pontos = (f: Favorito) => {
+    const r = resumoFavorito(f);
+    return { baixou: r.baixou, desconto: Math.max(f.ofertaAtual?.desconto ?? 0, r.queda) };
+  };
+  return favoritos
+    .map((f) => ({ f, p: pontos(f) }))
+    .filter(({ p }) => p.baixou || p.desconto > 0)
+    .sort((a, b) => Number(b.p.baixou) - Number(a.p.baixou) || b.p.desconto - a.p.desconto)
+    .map(({ f }) => f);
+}

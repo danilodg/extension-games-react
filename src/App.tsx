@@ -3,6 +3,8 @@ import type { Favorito, JogoDetectado, LojaId, Sugestao } from "./tipos";
 import { escolherCapa } from "./lojas/capa";
 import { formatarPreco, LOJAS } from "./lojas/lojas";
 import { api } from "./ui/mensageiro";
+import type { FiltroPromocao } from "./lojas/promocoes";
+import { InicioBusca } from "./ui/InicioBusca";
 import { BlocoOfertas, Estrela, IconeLoja, useOfertas } from "./ui/Ofertas";
 import { resumoFavorito } from "./ui/regras";
 import "./ui/estilos.css";
@@ -77,6 +79,8 @@ function AbaBuscar() {
   const [termo, setTermo] = useState("");
   const [sugestoes, setSugestoes] = useState<Sugestao[]>([]);
   const [escolhido, setEscolhido] = useState<string | null>(null);
+  const [filtro, setFiltro] = useState<FiltroPromocao>("todas");
+  const vazio = termo.trim().length < 2;
 
   useEffect(() => {
     const t = termo.trim();
@@ -117,14 +121,18 @@ function AbaBuscar() {
         onChange={(e) => setTermo(e.target.value)}
         autoFocus
       />
-      <div className="pj-sugestoes">
-        {sugestoes.map((s) => (
-          <button key={s.titulo} className="pj-sugestao" onClick={() => setEscolhido(s.titulo)}>
-            {s.imagem ? <img src={s.imagem} alt="" /> : <span />}
-            <span>{s.titulo}</span>
-          </button>
-        ))}
-      </div>
+      {vazio ? (
+        <InicioBusca abrir={setEscolhido} filtro={filtro} setFiltro={setFiltro} />
+      ) : (
+        <div className="pj-sugestoes">
+          {sugestoes.map((s) => (
+            <button key={s.titulo} className="pj-sugestao" onClick={() => setEscolhido(s.titulo)}>
+              {s.imagem ? <img src={s.imagem} alt="" /> : <span />}
+              <span>{s.titulo}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </>
   );
 }

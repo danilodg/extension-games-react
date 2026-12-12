@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Favorito, LojaId, Oferta } from "./tipos";
 import { montarLinkAfiliado } from "./config/afiliados";
 import { novoFavorito, verificarFavorito } from "./background/favoritos";
-import { economia, lojaDaChave, resumoFavorito, rotuloChave } from "./ui/regras";
+import { economia, favoritosEmPromocao, lojaDaChave, resumoFavorito, rotuloChave } from "./ui/regras";
 
 const vazio: Record<LojaId, string> = { steam: "", epic: "", gog: "", nuuvem: "", instantgaming: "" };
 
@@ -147,5 +147,22 @@ describe("economia em relação à loja da página", () => {
     expect(economia(lista, "epic")).toBe(0);
     expect(economia(lista)).toBe(0);
     expect(economia(null, "steam")).toBe(0);
+  });
+});
+
+describe("favoritos em promoção (tela inicial da busca)", () => {
+  const comDesconto = (titulo: string, desconto: number): Favorito => ({
+    ...novoFavorito(titulo, [{ ...oferta(50), titulo, desconto, precoOriginal: desconto ? 100 : null }], 0),
+  });
+
+  it("só entra quem baixou ou está com desconto; quem baixou vem primeiro", () => {
+    const semPromo = novoFavorito("Sem", [oferta(100)], 0);
+    const baixou = verificarFavorito(novoFavorito("Baixou", [oferta(100)], 0), [oferta(90)], 1).favorito;
+    const lista = favoritosEmPromocao([semPromo, comDesconto("D20", 20), baixou, comDesconto("D75", 75)]);
+    expect(lista.map((f) => f.titulo)).toEqual(["Baixou", "D75", "D20"]);
+  });
+
+  it("lista vazia quando nenhum favorito está em promoção", () => {
+    expect(favoritosEmPromocao([novoFavorito("Sem", [oferta(100)], 0)])).toEqual([]);
   });
 });

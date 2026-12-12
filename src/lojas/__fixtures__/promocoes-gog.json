@@ -1,0 +1,446 @@
+{
+ "pages": 90,
+ "productCount": 4477,
+ "products": [
+  {
+   "id": "1647578165",
+   "slug": "final_fantasy_xx2_hd_remaster",
+   "title": "FINAL FANTASY X/X-2 HD Remaster",
+   "storeLink": "https://www.gog.com/en/game/final_fantasy_xx2_hd_remaster",
+   "coverHorizontal": "https://images.gog-statics.com/c25f84b57a5f4e815f04067ddf38e5692f4566c293f2c206a705efc7dc563b8a.png",
+   "price": {
+    "final": "R$ 22,39",
+    "base": "R$ 55,99",
+    "discount": "-60%",
+    "finalMoney": {
+     "amount": "22.39",
+     "currency": "BRL",
+     "discount": "33.60"
+    },
+    "baseMoney": {
+     "amount": "55.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1103209100",
+   "slug": "final_fantasy_xii_the_zodiac_age",
+   "title": "FINAL FANTASY XII THE ZODIAC AGE",
+   "storeLink": "https://www.gog.com/en/game/final_fantasy_xii_the_zodiac_age",
+   "coverHorizontal": "https://images.gog-statics.com/2a88bd7e7a0124bd6d107f5d3a5cef18eb1e2180544f50d2e657a00b7e1552a3.png",
+   "price": {
+    "final": "R$ 49,79",
+    "base": "R$ 165,99",
+    "discount": "-70%",
+    "finalMoney": {
+     "amount": "49.79",
+     "currency": "BRL",
+     "discount": "116.20"
+    },
+    "baseMoney": {
+     "amount": "165.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1412601690",
+   "slug": "diablo",
+   "title": "Diablo + Hellfire",
+   "storeLink": "https://www.gog.com/en/game/diablo",
+   "coverHorizontal": "https://images.gog-statics.com/2a351ec2315d2b082c120a1499434480758e56603d2cf21a93e544300c0f3829.png",
+   "price": {
+    "final": "R$ 39,05",
+    "base": "R$ 48,79",
+    "discount": "-20%",
+    "finalMoney": {
+     "amount": "39.05",
+     "currency": "BRL",
+     "discount": "9.74"
+    },
+    "baseMoney": {
+     "amount": "48.79",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1207658930",
+   "slug": "the_witcher_2",
+   "title": "The Witcher 2: Assassins of Kings Enhanced Edition",
+   "storeLink": "https://www.gog.com/en/game/the_witcher_2",
+   "coverHorizontal": "https://images.gog-statics.com/8355e657a19311b158a3553a154e109199d6991c7791a20c3305af1f84d15ed7.png",
+   "price": {
+    "final": "R$ 8,99",
+    "base": "R$ 59,99",
+    "discount": "-85%",
+    "finalMoney": {
+     "amount": "8.99",
+     "currency": "BRL",
+     "discount": "51.00"
+    },
+    "baseMoney": {
+     "amount": "59.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1207658787",
+   "slug": "heroes_of_might_and_magic_3_complete_edition",
+   "title": "Heroes of Might and Magic® 3: Complete",
+   "storeLink": "https://www.gog.com/en/game/heroes_of_might_and_magic_3_complete_edition",
+   "coverHorizontal": "https://images.gog-statics.com/a18a7017bdca7bdd14fb003a46522e320051d3e9c1fb939559a4517d90f86170.png",
+   "price": {
+    "final": "R$ 9,99",
+    "base": "R$ 19,99",
+    "discount": "-50%",
+    "finalMoney": {
+     "amount": "9.99",
+     "currency": "BRL",
+     "discount": "10.00"
+    },
+    "baseMoney": {
+     "amount": "19.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1207658924",
+   "slug": "the_witcher",
+   "title": "The Witcher: Enhanced Edition",
+   "storeLink": "https://www.gog.com/en/game/the_witcher",
+   "coverHorizontal": "https://images.gog-statics.com/37d4a208d1f5bb0e163da540ac894ba46a7d566ede31aaaefc74bbcd46ebd190.png",
+   "price": {
+    "final": "R$ 2,55",
+    "base": "R$ 16,99",
+    "discount": "-85%",
+    "finalMoney": {
+     "amount": "2.55",
+     "currency": "BRL",
+     "discount": "14.44"
+    },
+    "baseMoney": {
+     "amount": "16.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1698970154",
+   "slug": "final_fantasy_vii",
+   "title": "FINAL FANTASY VII",
+   "storeLink": "https://www.gog.com/en/game/final_fantasy_vii",
+   "coverHorizontal": "https://images.gog-statics.com/9e2104229764204ff98ee8776b8ae472073088a170360ee1514dda5dfc1243e3.png",
+   "price": {
+    "final": "R$ 7,99",
+    "base": "R$ 19,99",
+    "discount": "-60%",
+    "finalMoney": {
+     "amount": "7.99",
+     "currency": "BRL",
+     "discount": "12.00"
+    },
+    "baseMoney": {
+     "amount": "19.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1375008492",
+   "slug": "final_fantasy_ix",
+   "title": "FINAL FANTASY IX",
+   "storeLink": "https://www.gog.com/en/game/final_fantasy_ix",
+   "coverHorizontal": "https://images.gog-statics.com/5f7f3969e7623cdccdb309a917fffb289bf13524aee674200f862a3f4d652112.png",
+   "price": {
+    "final": "R$ 11,85",
+    "base": "R$ 39,49",
+    "discount": "-70%",
+    "finalMoney": {
+     "amount": "11.85",
+     "currency": "BRL",
+     "discount": "27.64"
+    },
+    "baseMoney": {
+     "amount": "39.49",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1207666283",
+   "slug": "star_wars_knights_of_the_old_republic",
+   "title": "STAR WARS™: Knights of the Old Republic",
+   "storeLink": "https://www.gog.com/en/game/star_wars_knights_of_the_old_republic",
+   "coverHorizontal": "https://images.gog-statics.com/61a5a59b9feb118d2e2b018de69976e6c0e3c10c5fa7c31a7f922c730b89d5a6.png",
+   "price": {
+    "final": "R$ 16,49",
+    "base": "R$ 32,99",
+    "discount": "-50%",
+    "finalMoney": {
+     "amount": "16.49",
+     "currency": "BRL",
+     "discount": "16.50"
+    },
+    "baseMoney": {
+     "amount": "32.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1207665503",
+   "slug": "terraria",
+   "title": "Terraria",
+   "storeLink": "https://www.gog.com/en/game/terraria",
+   "coverHorizontal": "https://images.gog-statics.com/48c61dc4a3c9fad1f1ff47ab3ea0b1fce365f8d353545c746ea10528522b5df3.png",
+   "price": {
+    "final": "R$ 9,99",
+    "base": "R$ 19,99",
+    "discount": "-50%",
+    "finalMoney": {
+     "amount": "9.99",
+     "currency": "BRL",
+     "discount": "10.00"
+    },
+    "baseMoney": {
+     "amount": "19.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1537831577",
+   "slug": "gothic_1_remake",
+   "title": "Gothic 1 Remake",
+   "storeLink": "https://www.gog.com/en/game/gothic_1_remake",
+   "coverHorizontal": "https://images.gog-statics.com/847a5f6fb50469721ec43df2c104533175392405a62678bf579b85d16539d6a2.png",
+   "price": {
+    "final": "R$ 107,99",
+    "base": "R$ 179,99",
+    "discount": "-40%",
+    "finalMoney": {
+     "amount": "107.99",
+     "currency": "BRL",
+     "discount": "72.00"
+    },
+    "baseMoney": {
+     "amount": "179.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1308320804",
+   "slug": "hollow_knight",
+   "title": "Hollow Knight",
+   "storeLink": "https://www.gog.com/en/game/hollow_knight",
+   "coverHorizontal": "https://images.gog-statics.com/e0a2e359588dcfd93af4fdf058f48ca8f77a79ad5c015d9f30bbda6190f1b777.png",
+   "price": {
+    "final": "R$ 23,49",
+    "base": "R$ 46,99",
+    "discount": "-50%",
+    "finalMoney": {
+     "amount": "23.49",
+     "currency": "BRL",
+     "discount": "23.50"
+    },
+    "baseMoney": {
+     "amount": "46.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1558393671",
+   "slug": "hollow_knight_silksong",
+   "title": "Hollow Knight: Silksong",
+   "storeLink": "https://www.gog.com/en/game/hollow_knight_silksong",
+   "coverHorizontal": "https://images.gog-statics.com/91e85facb1391c8a4d54c93f6c011b7eea52d8cad51b7092388017f673697bac.png",
+   "price": {
+    "final": "R$ 44,99",
+    "base": "R$ 59,99",
+    "discount": "-25%",
+    "finalMoney": {
+     "amount": "44.99",
+     "currency": "BRL",
+     "discount": "15.00"
+    },
+    "baseMoney": {
+     "amount": "59.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1086370078",
+   "slug": "final_fantasy_viii_remastered",
+   "title": "FINAL FANTASY VIII - REMASTERED",
+   "storeLink": "https://www.gog.com/en/game/final_fantasy_viii_remastered",
+   "coverHorizontal": "https://images.gog-statics.com/e656877378e13c542889a77f5ca2257baa145b39ee48f3f6054c9b55aa651da9.png",
+   "price": {
+    "final": "R$ 23,99",
+    "base": "R$ 60,00",
+    "discount": "-60%",
+    "finalMoney": {
+     "amount": "23.99",
+     "currency": "BRL",
+     "discount": "36.01"
+    },
+    "baseMoney": {
+     "amount": "60.00",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1421404581",
+   "slug": "star_wars_knights_of_the_old_republic_ii_the_sith_lords",
+   "title": "STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™",
+   "storeLink": "https://www.gog.com/en/game/star_wars_knights_of_the_old_republic_ii_the_sith_lords",
+   "coverHorizontal": "https://images.gog-statics.com/a5764bc4f089ed5616cfa22c1426f3f808b58e2d48f6a7b8f61ab774531a2643.png",
+   "price": {
+    "final": "R$ 16,49",
+    "base": "R$ 32,99",
+    "discount": "-50%",
+    "finalMoney": {
+     "amount": "16.49",
+     "currency": "BRL",
+     "discount": "16.50"
+    },
+    "baseMoney": {
+     "amount": "32.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1711230643",
+   "slug": "the_elder_scrolls_v_skyrim_special_edition",
+   "title": "The Elder Scrolls V: Skyrim Special Edition",
+   "storeLink": "https://www.gog.com/en/game/the_elder_scrolls_v_skyrim_special_edition",
+   "coverHorizontal": "https://images.gog-statics.com/7a75d49946cb5ff732f0a889f44dd49fb3bede3ad7212c84b7c34a6d29aeff77.png",
+   "price": {
+    "final": "R$ 29,79",
+    "base": "R$ 149,00",
+    "discount": "-80%",
+    "finalMoney": {
+     "amount": "29.79",
+     "currency": "BRL",
+     "discount": "119.21"
+    },
+    "baseMoney": {
+     "amount": "149.00",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1360785671",
+   "slug": "alpha_protocol",
+   "title": "Alpha Protocol",
+   "storeLink": "https://www.gog.com/en/game/alpha_protocol",
+   "coverHorizontal": "https://images.gog-statics.com/cb36244ce87f2f7039cff892b54c54a733f2cdbd6404b73ecd8211e067d968d4.png",
+   "price": {
+    "final": "R$ 26,25",
+    "base": "R$ 104,99",
+    "discount": "-75%",
+    "finalMoney": {
+     "amount": "26.25",
+     "currency": "BRL",
+     "discount": "78.74"
+    },
+    "baseMoney": {
+     "amount": "104.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1949616134",
+   "slug": "dragon_age_origins",
+   "title": "Dragon Age™: Origins - Ultimate Edition",
+   "storeLink": "https://www.gog.com/en/game/dragon_age_origins",
+   "coverHorizontal": "https://images.gog-statics.com/78485317312e881a175c686eaab8a988202b208942623acba641f35384f8dc12.png",
+   "price": {
+    "final": "R$ 29,29",
+    "base": "R$ 97,69",
+    "discount": "-70%",
+    "finalMoney": {
+     "amount": "29.29",
+     "currency": "BRL",
+     "discount": "68.40"
+    },
+    "baseMoney": {
+     "amount": "97.69",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1456922969",
+   "slug": "day_of_the_tentacle_remastered",
+   "title": "Day of the Tentacle Remastered",
+   "storeLink": "https://www.gog.com/en/game/day_of_the_tentacle_remastered",
+   "coverHorizontal": "https://images.gog-statics.com/43a2a0623cd34a36b85b6c17ade499bfdd69481324c41dda0444ef8e46652b49.png",
+   "price": {
+    "final": "R$ 6,99",
+    "base": "R$ 27,99",
+    "discount": "-75%",
+    "finalMoney": {
+     "amount": "6.99",
+     "currency": "BRL",
+     "discount": "21.00"
+    },
+    "baseMoney": {
+     "amount": "27.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  },
+  {
+   "id": "1436419216",
+   "slug": "final_fantasy_iii_3d_remake",
+   "title": "Final Fantasy III (3D Remake)",
+   "storeLink": "https://www.gog.com/en/game/final_fantasy_iii_3d_remake",
+   "coverHorizontal": "https://images.gog-statics.com/e84d297e4c75822d3b2e762587378d11e5f315a50f89fb26fbec7b9d83a5775e.png",
+   "price": {
+    "final": "R$ 11,99",
+    "base": "R$ 29,99",
+    "discount": "-60%",
+    "finalMoney": {
+     "amount": "11.99",
+     "currency": "BRL",
+     "discount": "18.00"
+    },
+    "baseMoney": {
+     "amount": "29.99",
+     "currency": "BRL"
+    }
+   },
+   "productType": "game"
+  }
+ ]
+}

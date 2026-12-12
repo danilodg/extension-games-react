@@ -1,4 +1,5 @@
 import type { Favorito, JogoDetectado, Mensagem, Oferta, Sugestao } from "../tipos";
+import type { Promocoes } from "../lojas/promocoes";
 
 type Resposta<T> = { ok: true; dados: T } | { ok: false; erro: string };
 
@@ -23,4 +24,5 @@ export const api = {
   alternarFavorito: (titulo: string, ofertas: Oferta[]) =>
     enviar<Favorito[]>({ tipo: "ALTERNAR_FAVORITO", titulo, ofertas }),
   verificarFavoritos: () => enviar<Favorito[]>({ tipo: "VERIFICAR_FAVORITOS" }),
+  promocoes: () => enviar<Promocoes>({ tipo: "PROMOCOES" }),
 };

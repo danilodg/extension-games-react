@@ -7,6 +7,15 @@ import {
   lerSteam,
   lerSugestoesSteam,
 } from "./leitores";
+import {
+  LOJAS_PROMOCAO,
+  lerGratisEpic,
+  lerPromocoesGog,
+  lerPromocoesSteam,
+  URL_PROMOCOES,
+  type LojaPromocao,
+  type Promocoes,
+} from "./promocoes";
 
 const TEMPO_LIMITE_MS = 10000;
 
@@ -78,4 +87,28 @@ export async function sugerirJogos(termo: string): Promise<Sugestao[]> {
       `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(termo)}&l=portuguese&cc=br`,
     ),
   );
+}
+
+const LEITORES_PROMOCAO: Record<LojaPromocao, (texto: string, agora: number) => Oferta[]> = {
+  steam: (t) => lerPromocoesSteam(t),
+  epic: (t, agora) => lerGratisEpic(t, agora),
+  gog: (t) => lerPromocoesGog(t),
+};
+
+/** Vitrines de promoção das lojas; a que falha entra em `falhas` e as outras continuam. */
+export async function buscarPromocoes(): Promise<Promocoes> {
+  const agora = Date.now();
+  const porLoja = { steam: [], epic: [], gog: [] } as Record<LojaPromocao, Oferta[]>;
+  const falhas: LojaPromocao[] = [];
+  await Promise.all(
+    LOJAS_PROMOCAO.map(async (loja) => {
+      try {
+        porLoja[loja] = LEITORES_PROMOCAO[loja](await baixar(URL_PROMOCOES[loja]), agora);
+      } catch (erro) {
+        console.warn(`[promo-jogos] promoções da ${loja} falharam:`, erro);
+        falhas.push(loja);
+      }
+    }),
+  );
+  return { porLoja, falhas, em: agora };
 }

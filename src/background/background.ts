@@ -1,11 +1,15 @@
 import type { Favorito, JogoDetectado, Mensagem, Oferta } from "../tipos";
-import { buscarOfertas, sugerirJogos } from "../lojas/buscar";
+import { buscarOfertas, buscarPromocoes, sugerirJogos } from "../lojas/buscar";
+import type { Promocoes } from "../lojas/promocoes";
 import { formatarPreco, LOJAS } from "../lojas/lojas";
 import { normalizar } from "../lojas/titulos";
 import { montarLinkAfiliado } from "../config/afiliados";
 import { novoFavorito, verificarFavorito } from "./favoritos";
 
 const CACHE_MS = 30 * 60 * 1000;
+const CACHE_PROMOCOES_MS = 3 * 60 * 60 * 1000;
+/** Com alguma loja falhando, tenta de novo bem antes. */
+const CACHE_PROMOCOES_FALHA_MS = 10 * 60 * 1000;
 const ALARME_FAVORITOS = "verificar-favoritos";
 const INTERVALO_FAVORITOS_MIN = 6 * 60;
 
@@ -21,6 +25,16 @@ async function ofertasComCache(titulo: string, forcar = false): Promise<Oferta[]
   const ofertas = await buscarOfertas(titulo);
   await chrome.storage.session.set({ [chave]: { em: Date.now(), ofertas } });
   return ofertas;
+}
+
+// ---------- promoções do momento (tela inicial da aba Buscar), cache de 3 h ----------
+async function promocoesComCache(): Promise<Promocoes> {
+  const salvo = (await chrome.storage.session.get("promocoes")).promocoes as Promocoes | undefined;
+  const validade = salvo?.falhas.length ? CACHE_PROMOCOES_FALHA_MS : CACHE_PROMOCOES_MS;
+  if (salvo && Date.now() - salvo.em < validade) return salvo;
+  const novas = await buscarPromocoes();
+  await chrome.storage.session.set({ promocoes: novas });
+  return novas;
 }
 
 // ---------- clique: só aqui o link de afiliado é montado ----------
@@ -157,6 +171,8 @@ chrome.runtime.onMessage.addListener((msg: Mensagem, remetente, responder) => {
         return alternarFavorito(msg.titulo, msg.ofertas);
       case "VERIFICAR_FAVORITOS":
         return verificarFavoritos();
+      case "PROMOCOES":
+        return promocoesComCache();
     }
   };
   tratar()

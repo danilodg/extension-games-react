@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Ambiente (chaves do Supabase): só o modelo vai para o git
+.env
+.env.*
+!.env.example

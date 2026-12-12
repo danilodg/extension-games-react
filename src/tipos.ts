@@ -48,4 +48,5 @@ export type Mensagem =
   | { tipo: "JOGO_DA_ABA"; abaId: number }
   | { tipo: "FAVORITOS" }
   | { tipo: "ALTERNAR_FAVORITO"; titulo: string; ofertas: Oferta[] }
-  | { tipo: "VERIFICAR_FAVORITOS" };
+  | { tipo: "VERIFICAR_FAVORITOS" }
+  | { tipo: "PROMOCOES" };
