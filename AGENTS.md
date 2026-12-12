@@ -4,30 +4,17 @@ This is a Chrome extension built with React, TypeScript, and Vite for comparing 
 
 ## Project Structure
 
-```
-extension-games-react/
-├── src/
-│   ├── App.tsx           # Main popup UI component
-│   ├── popup.tsx         # Popup entry point
-│   ├── main.tsx          # Main entry point (for dev)
-│   ├── background/
-│   │   └── background.ts # Service worker for extension
-│   └── assets/           # Static assets
-├── public/                # Public assets
-├── popup.html             # Popup HTML template
-├── index.html             # Main HTML template
-├── vite.config.ts         # Vite configuration with multi-entry build
-└── eslint.config.js       # ESLint configuration
-```
+See README.md (section "Estrutura"). Popup = `src/App.tsx`; page block = `src/content/`;
+service worker = `src/background/`; store readers = `src/lojas/`; affiliate links = `src/config/afiliados.ts`.
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `npm run dev` | Start Vite dev server with HMR |
-| `npm run build` | Build for production (outputs to `dist/`) |
+| `npm run build` | Typecheck + build popup/background and the content script (outputs to `dist/`) |
+| `npm run watch` | Rebuild popup/background on change |
+| `npm test` | Vitest unit tests |
 | `npm run lint` | Run ESLint on all `.ts` and `.tsx` files |
-| `npm run preview` | Preview production build locally |
 
 ## TypeScript Configuration
 
@@ -41,21 +28,19 @@ extension-games-react/
 
 ### Imports
 
-- Use double quotes for imports: `import { Box } from "@mui/material";`
+- Use double quotes for imports: `import { useState } from "react";`
 - Group imports in this order:
   1. React/core imports
-  2. Third-party library imports (MUI, etc.)
+  2. Third-party library imports
   3. Internal imports (components, utils)
   4. CSS/style imports
-- Always use named exports for MUI components
 
 ```typescript
 // Correct
-import { Box, Typography, Button } from "@mui/material";
 import { useState, useEffect } from "react";
 
 // Incorrect
-import { Box } from '@mui/material';
+import { useState } from 'react';
 ```
 
 ### Naming Conventions
@@ -107,19 +92,10 @@ export default App;
 export const GameCard = ({ game }: GameCardProps) => { ... };
 ```
 
-### MUI Usage
+### Styling
 
-- Use `sx` prop for inline styles instead of separate CSS files when appropriate
-- Prefer MUI components over raw HTML elements
-- Use MUI theme colors: `color: "primary.main"`, `bgcolor: "background.paper"`
-
-```typescript
-<Box sx={{ p: 2, display: "flex", gap: 1 }}>
-  <Typography variant="h6" fontWeight="bold">
-    Title
-  </Typography>
-</Box>
-```
+- No UI library: shared CSS in `src/ui/estilos.css` (classes prefixed `pj-`), used by the popup
+  and injected into the page block inside a shadow DOM (`?inline` import).
 
 ### Error Handling
 
@@ -174,7 +150,8 @@ Key rules enforced:
 
 Vite builds to `dist/` with multiple entry points:
 - `popup.js` - Popup script
-- `background.js` - Service worker
+- `background.js` - Service worker (ES module)
+- `content.js` - Content script (IIFE, built by `vite.content.config.ts`)
 - Assets in root of dist/
 
 ## Notes

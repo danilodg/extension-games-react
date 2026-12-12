@@ -1,32 +1,157 @@
-// background.js
-function notifyTab(tabId: number) {
-  // Atualiza badge no ícone da extensão
-  chrome.action.setBadgeText({ text: "!", tabId });
-  chrome.action.setBadgeBackgroundColor({ color: "#4caf50", tabId });
+import type { Favorito, JogoDetectado, Mensagem, Oferta } from "../tipos";
+import { buscarOfertas, sugerirJogos } from "../lojas/buscar";
+import { formatarPreco, LOJAS } from "../lojas/lojas";
+import { normalizar } from "../lojas/titulos";
+import { montarLinkAfiliado } from "../config/afiliados";
+import { novoFavorito, verificarFavorito } from "./favoritos";
+
+const CACHE_MS = 30 * 60 * 1000;
+const ALARME_FAVORITOS = "verificar-favoritos";
+const INTERVALO_FAVORITOS_MIN = 6 * 60;
+
+// ---------- busca com cache (storage.session some ao fechar o navegador) ----------
+async function ofertasComCache(titulo: string, forcar = false): Promise<Oferta[]> {
+  const chave = `ofertas:${normalizar(titulo)}`;
+  if (!forcar) {
+    const salvo = (await chrome.storage.session.get(chave))[chave] as
+      | { em: number; ofertas: Oferta[] }
+      | undefined;
+    if (salvo && Date.now() - salvo.em < CACHE_MS) return salvo.ofertas;
+  }
+  const ofertas = await buscarOfertas(titulo);
+  await chrome.storage.session.set({ [chave]: { em: Date.now(), ofertas } });
+  return ofertas;
 }
 
-// Quando uma aba é atualizada
-chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
-  if (change.status === "complete" && tab.url?.includes("store.steampowered.com/app/")) {
-    notifyTab(tabId);
+// ---------- clique: só aqui o link de afiliado é montado ----------
+async function abrirOferta(oferta: Oferta): Promise<void> {
+  await chrome.tabs.create({ url: montarLinkAfiliado(oferta.loja, oferta.url) });
+  const { cliques = {} } = (await chrome.storage.local.get("cliques")) as {
+    cliques?: Record<string, number>;
+  };
+  cliques[oferta.loja] = (cliques[oferta.loja] ?? 0) + 1;
+  await chrome.storage.local.set({ cliques });
+}
+
+// ---------- favoritos ----------
+async function lerFavoritos(): Promise<Favorito[]> {
+  const { favoritos = [] } = (await chrome.storage.local.get("favoritos")) as {
+    favoritos?: Favorito[];
+  };
+  return favoritos;
+}
+
+async function alternarFavorito(titulo: string, ofertas: Oferta[]): Promise<Favorito[]> {
+  const favoritos = await lerFavoritos();
+  const chave = normalizar(titulo);
+  const novos = favoritos.some((f) => f.chave === chave)
+    ? favoritos.filter((f) => f.chave !== chave)
+    : [...favoritos, novoFavorito(titulo, ofertas, Date.now())];
+  await chrome.storage.local.set({ favoritos: novos });
+  return novos;
+}
+
+async function verificarFavoritos(): Promise<Favorito[]> {
+  const favoritos = await lerFavoritos();
+  const atualizados: Favorito[] = [];
+  for (const fav of favoritos) {
+    const ofertas = await ofertasComCache(fav.titulo, true);
+    const { favorito, aviso } = verificarFavorito(fav, ofertas, Date.now());
+    atualizados.push(favorito);
+    if (aviso) await avisarPromocao(fav, aviso);
   }
+  // relê para não perder favorito adicionado durante a verificação
+  const atuais = await lerFavoritos();
+  const porChave = new Map(atualizados.map((f) => [f.chave, f]));
+  const final = atuais.map((f) => porChave.get(f.chave) ?? f);
+  await chrome.storage.local.set({ favoritos: final });
+  return final;
+}
+
+async function avisarPromocao(fav: Favorito, oferta: Oferta): Promise<void> {
+  const id = `promo:${fav.chave}:${Date.now()}`;
+  const antes = fav.menorPreco !== null ? ` (antes ${formatarPreco(fav.menorPreco)})` : "";
+  await chrome.storage.local.set({ [id]: oferta });
+  chrome.notifications.create(id, {
+    type: "basic",
+    iconUrl: "icon.png",
+    title: `Promoção: ${fav.titulo}`,
+    message: `${formatarPreco(oferta.preco)} na ${LOJAS[oferta.loja].nome}${antes}`,
+    contextMessage: "Clique para ver a oferta",
+    priority: 2,
+  });
+}
+
+chrome.notifications.onClicked.addListener(async (id) => {
+  const oferta = (await chrome.storage.local.get(id))[id] as Oferta | undefined;
+  if (oferta) await abrirOferta(oferta);
+  await chrome.storage.local.remove(id);
+  chrome.notifications.clear(id);
 });
 
-// Quando o usuário muda de aba
-chrome.tabs.onActivated.addListener((activeInfo) => {
-  chrome.tabs.get(activeInfo.tabId, (tab) => {
-    if (tab.url?.includes("store.steampowered.com/app/")) {
-      notifyTab(activeInfo.tabId);
-    }
+chrome.notifications.onClosed.addListener((id) => {
+  chrome.storage.local.remove(id);
+});
+
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.alarms.create(ALARME_FAVORITOS, {
+    periodInMinutes: INTERVALO_FAVORITOS_MIN,
+    delayInMinutes: 1,
   });
 });
 
-// Aqui você adiciona o listener para receber mensagens do content script
-chrome.runtime.onMessage.addListener((message) => {
-  if (message.type === "GAME_INFO") {
-    console.log("Dados do jogo recebidos no background:", message.data);
-    chrome.storage.local.set({ currentGame: message.data });
-  }
+chrome.alarms.onAlarm.addListener((alarme) => {
+  if (alarme.name === ALARME_FAVORITOS) verificarFavoritos();
 });
 
-      
+// ---------- selo no ícone quando há preço melhor fora da loja atual ----------
+async function atualizarSelo(abaId: number, jogo: JogoDetectado | null): Promise<void> {
+  await chrome.action.setBadgeText({ tabId: abaId, text: "" });
+  if (!jogo) return;
+  const ofertas = await ofertasComCache(jogo.titulo);
+  const melhor = ofertas[0];
+  const naLoja = ofertas.find((o) => o.loja === jogo.loja);
+  if (melhor && melhor.loja !== jogo.loja && (!naLoja || melhor.preco < naLoja.preco)) {
+    await chrome.action.setBadgeBackgroundColor({ tabId: abaId, color: "#22c55e" });
+    await chrome.action.setBadgeText({ tabId: abaId, text: "↓" });
+  }
+}
+
+// ---------- mensagens do painel e do popup ----------
+chrome.runtime.onMessage.addListener((msg: Mensagem, remetente, responder) => {
+  const tratar = async (): Promise<unknown> => {
+    switch (msg.tipo) {
+      case "BUSCAR":
+        return ofertasComCache(msg.titulo);
+      case "SUGERIR":
+        return sugerirJogos(msg.termo);
+      case "ABRIR":
+        return abrirOferta(msg.oferta);
+      case "JOGO_DETECTADO": {
+        const abaId = remetente.tab?.id;
+        if (abaId === undefined) return null;
+        await chrome.storage.session.set({ [`aba:${abaId}`]: msg.jogo });
+        await atualizarSelo(abaId, msg.jogo);
+        return null;
+      }
+      case "JOGO_DA_ABA": {
+        const chave = `aba:${msg.abaId}`;
+        return (await chrome.storage.session.get(chave))[chave] ?? null;
+      }
+      case "FAVORITOS":
+        return lerFavoritos();
+      case "ALTERNAR_FAVORITO":
+        return alternarFavorito(msg.titulo, msg.ofertas);
+      case "VERIFICAR_FAVORITOS":
+        return verificarFavoritos();
+    }
+  };
+  tratar()
+    .then((dados) => responder({ ok: true, dados }))
+    .catch((erro: unknown) => responder({ ok: false, erro: String(erro) }));
+  return true;
+});
+
+chrome.tabs.onRemoved.addListener((abaId) => {
+  chrome.storage.session.remove(`aba:${abaId}`);
+});

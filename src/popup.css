@@ -1,35 +1,6 @@
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
-  max-width: 440px;
-  max-height: 650px;
-  overflow-y: auto;
-  font-family: 'Segoe UI', 'Roboto', sans-serif;
-  background: #1a1a2e;
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #1a1a2e;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #4a4a6a;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #6a6a8a;
-}
-
-a {
-  color: #64b5f6;
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
+  background: #0e1015;
 }

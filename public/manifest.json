@@ -1,23 +1,36 @@
 {
   "manifest_version": 3,
   "name": "Promoções de Jogos",
-  "version": "1.0",
-  "description": "Compare preços de jogos entre diferentes lojas",
+  "version": "1.1.0",
+  "description": "Mostra o menor preço em reais do jogo na Steam, Epic, GOG, Nuuvem e Instant Gaming, e avisa quando um favorito entra em promoção.",
+  "icons": { "128": "icon.png" },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": "icon.png"
   },
-  "permissions": ["tabs", "scripting", "storage"],
+  "permissions": ["storage", "alarms", "notifications", "tabs"],
   "host_permissions": [
     "https://store.steampowered.com/*",
-    "https://www.cheapshark.com/*"
+    "https://store.epicgames.com/*",
+    "https://catalog.gog.com/*",
+    "https://www.nuuvem.com/*",
+    "https://www.instant-gaming.com/*"
   ],
   "content_scripts": [
     {
-      "matches": ["*://store.steampowered.com/app/*"],
-      "js": ["content.js"]
+      "matches": [
+        "https://store.steampowered.com/app/*",
+        "https://store.epicgames.com/*",
+        "https://www.gog.com/*",
+        "https://www.nuuvem.com/*",
+        "https://www.instant-gaming.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
     }
   ]
 }
