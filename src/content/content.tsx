@@ -1,49 +1,18 @@
 import { createRoot, type Root } from "react-dom/client";
 import type { JogoDetectado } from "../tipos";
-import { formatarPreco, LOJAS } from "../lojas/lojas";
 import { api } from "../ui/mensageiro";
-import { AvisoAfiliado, Estrela, ListaOfertas, useOfertas } from "../ui/Ofertas";
+import { BlocoOfertas, useOfertas } from "../ui/Ofertas";
 import { encontrarAncora, inserir } from "./ancoras";
 import { detectarJogo } from "./detectar";
 import estilos from "../ui/estilos.css?inline";
 
-// Bloco que entra na própria página da loja, junto da caixa de compra.
+// Bloco que entra na própria página da loja, junto da caixa de compra, com o tema dela.
 function Bloco({ jogo }: { jogo: JogoDetectado }) {
-  const { ofertas, erro, favorito, alternarFavorito } = useOfertas(jogo.titulo);
-  const melhor = ofertas?.[0];
-  const naLoja = ofertas?.find((o) => o.loja === jogo.loja);
-  const economia = melhor && naLoja && melhor.loja !== jogo.loja ? naLoja.preco - melhor.preco : 0;
-
+  const dados = useOfertas(jogo.titulo);
   return (
-    <section className={`pj-bloco pj-bloco-${jogo.loja}`} aria-label="Preços em outras lojas">
-      <header className="pj-bloco-topo">
-        <span className="pj-marca" />
-        <span className="pj-bloco-titulo">
-          {melhor ? (
-            economia > 0 ? (
-              <>
-                Mais barato na <strong>{LOJAS[melhor.loja].nome}</strong>: economize{" "}
-                <strong className="pj-verde">{formatarPreco(economia)}</strong>
-              </>
-            ) : (
-              <>Preços em reais nas lojas</>
-            )
-          ) : (
-            <>Comparando preços…</>
-          )}
-        </span>
-        <button
-          className={`pj-icone-btn${favorito ? " pj-ativo" : ""}`}
-          onClick={alternarFavorito}
-          title={favorito ? "Tirar dos favoritos" : "Favoritar e avisar quando baixar"}
-          aria-pressed={favorito}
-        >
-          <Estrela ativa={favorito} />
-        </button>
-      </header>
-      <ListaOfertas titulo={jogo.titulo} ofertas={ofertas} erro={erro} lojaAtual={jogo.loja} />
-      <AvisoAfiliado />
-    </section>
+    <div className={`pj-pagina pj-pagina-${jogo.loja}`}>
+      <BlocoOfertas {...dados} titulo={jogo.titulo} lojaAtual={jogo.loja} tema={jogo.loja} />
+    </div>
   );
 }
 
@@ -56,6 +25,13 @@ function criarHospedeiro(): HTMLElement {
   const h = document.createElement("div");
   h.id = "promo-jogos-bloco";
   h.style.display = "block";
+  // o bloco usa container query (tamanho contido): sem largura explícita ele
+  // encolhe a zero em colunas flex centradas, como a da Instant Gaming
+  h.style.width = "100%";
+  h.style.alignSelf = "stretch";
+  // na GOG a caixa de compra é flex de altura fixa: não deixa o bloco encolher
+  h.style.flex = "none";
+  h.style.boxSizing = "border-box";
   const sombra = h.attachShadow({ mode: "open" });
   const estilo = document.createElement("style");
   estilo.textContent = estilos;

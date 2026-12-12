@@ -70,23 +70,36 @@ async function verificarFavoritos(): Promise<Favorito[]> {
 
 async function avisarPromocao(fav: Favorito, oferta: Oferta): Promise<void> {
   const id = `promo:${fav.chave}:${Date.now()}`;
-  const antes = fav.menorPreco !== null ? ` (antes ${formatarPreco(fav.menorPreco)})` : "";
+  const anterior = fav.menorPreco;
+  const antes = anterior !== null ? ` (antes ${formatarPreco(anterior)})` : "";
+  const queda =
+    anterior !== null && anterior > 0 ? Math.round((1 - oferta.preco / anterior) * 100) : 0;
   await chrome.storage.local.set({ [id]: oferta });
   chrome.notifications.create(id, {
     type: "basic",
     iconUrl: "icon.png",
-    title: `Promoção: ${fav.titulo}`,
+    title: queda > 0 ? `${fav.titulo} baixou ${queda}%` : `Promoção: ${fav.titulo}`,
     message: `${formatarPreco(oferta.preco)} na ${LOJAS[oferta.loja].nome}${antes}`,
-    contextMessage: "Clique para ver a oferta",
+    buttons: [{ title: "Ver oferta" }],
     priority: 2,
   });
 }
 
-chrome.notifications.onClicked.addListener(async (id) => {
+// Botão "Ver oferta" ou clique na notificação: abre a loja (o link de afiliado
+// é montado só aqui, em abrirOferta).
+async function abrirDaNotificacao(id: string): Promise<void> {
   const oferta = (await chrome.storage.local.get(id))[id] as Oferta | undefined;
   if (oferta) await abrirOferta(oferta);
   await chrome.storage.local.remove(id);
   chrome.notifications.clear(id);
+}
+
+chrome.notifications.onClicked.addListener((id) => {
+  abrirDaNotificacao(id);
+});
+
+chrome.notifications.onButtonClicked.addListener((id, botao) => {
+  if (botao === 0) abrirDaNotificacao(id);
 });
 
 chrome.notifications.onClosed.addListener((id) => {

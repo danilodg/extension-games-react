@@ -20,8 +20,14 @@ O clique numa oferta abre a loja com o **código de afiliado**, configurado em
 é montado no clique, e o bloco avisa que há links de afiliado (regra da Chrome
 Web Store).
 
+**Visual:** o bloco usa o tema da loja da página (Steam, Epic, GOG, Nuuvem,
+Instant Gaming) e os ícones oficiais das lojas (`public/lojas/*.png`, tirados do
+ícone de cada site). O destaque mostra a mais barata, o tipo de chave quando a
+loja revende chave de outra plataforma e quanto se economiza em relação à loja da página.
+
 **Favoritos:** a estrela guarda o jogo. A cada 6 horas a extensão confere os
-preços e mostra uma notificação quando o menor preço cai pelo menos 5%.
+preços e mostra uma notificação (com o botão **Ver oferta**) quando o menor preço
+cai pelo menos 5%. No popup, o favorito cujo preço caiu na última verificação fica verde.
 
 ## Rodar
 
@@ -44,7 +50,7 @@ src/
   lojas/                   busca e leitura de cada loja, comparação de títulos
   background/              service worker: busca com cache, clique, favoritos, alarmes, notificações
   content/                 detecta o jogo na página e coloca o bloco junto da caixa de compra
-  ui/                      componentes e CSS usados no bloco e no popup
+  ui/                      componentes, regras do visual (regras.ts) e CSS do bloco e do popup
   App.tsx                  popup (Esta página, Buscar, Favoritos)
 supabase/migrations/       tabela de favoritos por conta (etapa 2, ainda não ligada)
 ```

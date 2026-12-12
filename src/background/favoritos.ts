@@ -15,6 +15,8 @@ export function novoFavorito(titulo: string, ofertas: Oferta[], agora: number): 
     imagem: escolherCapa(ofertas),
     adicionadoEm: agora,
     verificadoEm: agora,
+    ofertaAtual: melhor,
+    precoAnterior: null,
   };
 }
 
@@ -50,6 +52,10 @@ export function verificarFavorito(
       lojaMenorPreco: novoMinimo ? melhor.loja : favorito.lojaMenorPreco,
       imagem: favorito.imagem ?? escolherCapa(ofertas),
       verificadoEm: agora,
+      // guarda a oferta de agora e o preço da verificação anterior: o cartão
+      // fica verde ("baixou") quando o de agora é menor que o anterior
+      ofertaAtual: melhor,
+      precoAnterior: favorito.ofertaAtual?.preco ?? null,
     },
     aviso: caiu ? melhor : null,
   };

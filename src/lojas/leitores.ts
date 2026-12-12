@@ -19,11 +19,14 @@ function oferta(
   original: number | null,
   url: string,
   imagem?: string,
+  chave?: string,
 ): Oferta {
   const p = arred(preco);
   const o = original !== null && original > p ? arred(original) : null;
   const base: Oferta = { loja, titulo, preco: p, precoOriginal: o, desconto: desconto(p, o), url };
-  return imagem ? { ...base, imagem } : base;
+  if (imagem) base.imagem = imagem;
+  if (chave?.trim()) base.chave = chave.trim();
+  return base;
 }
 
 // ---------- Steam (api/storesearch, cc=br, valores em centavos) ----------
@@ -140,7 +143,8 @@ interface ItemNuuvem {
   price: number;
   url: string;
   image_url?: string;
-  ga4_item?: { item_category?: string };
+  /** item_category = PC/Xbox...; item_category3 = loja da chave (ex.: "Steam"). */
+  ga4_item?: { item_category?: string; item_category3?: string };
 }
 
 export function lerNuuvem(html: string, alvo: string): Oferta | null {
@@ -155,7 +159,15 @@ export function lerNuuvem(html: string, alvo: string): Oferta | null {
   const pc = itens.filter((i) => i.ga4_item?.item_category === "PC" && i.price > 0);
   const item = escolherMelhor(alvo, pc, (i) => i.name, (i) => i.price);
   if (!item) return null;
-  return oferta("nuuvem", item.name, item.price, null, item.url, item.image_url);
+  return oferta(
+    "nuuvem",
+    item.name,
+    item.price,
+    null,
+    item.url,
+    item.image_url,
+    item.ga4_item?.item_category3,
+  );
 }
 
 // ---------- Instant Gaming (HTML da busca com window.searchResults) ----------
@@ -182,6 +194,9 @@ interface ItemInstantGaming {
   is_dlc: number;
   has_stock: number;
   platform_names?: string[];
+  /** Loja da chave (ex.: "Steam", "GOG.com"); `type` traz o mesmo valor. */
+  platform?: string;
+  type?: string;
   price_converted?: string;
   retail?: string | null;
   retail_currency?: string;
@@ -209,5 +224,7 @@ export function lerInstantGaming(html: string, alvo: string): Oferta | null {
     Number(item.price_converted),
     original,
     `https://www.instant-gaming.com/pt/${item.prod_id}-comprar-${item.seo_name}/`,
+    undefined,
+    item.platform ?? item.type,
   );
 }

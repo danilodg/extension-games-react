@@ -98,6 +98,15 @@ describe("leitores das lojas (respostas reais de 12/12/2026)", () => {
     expect(o?.preco).toBe(195.03);
     expect(o?.precoOriginal).toBe(372.72);
     expect(o?.url).toMatch(/^https:\/\/www\.instant-gaming\.com\/pt\/\d+-comprar-.+\/$/);
+    expect(o?.chave).toBe("GOG.com");
+  });
+
+  it("Instant Gaming: lê a plataforma da chave (campo platform/type)", () => {
+    const hits = [
+      { name: "Hades", prod_id: 1, seo_name: "hades-pc-gog", is_dlc: 0, has_stock: 1, platform_names: ["PC"], type: "GOG.com", price_converted: "30.00" },
+    ];
+    const html = `<script>window.searchResults = ${JSON.stringify({ hits })};</script>`;
+    expect(lerInstantGaming(html, "Hades")?.chave).toBe("GOG.com");
   });
 
   it("Nuuvem: recusa versão de Xbox", () => {
@@ -109,9 +118,9 @@ describe("leitores das lojas (respostas reais de 12/12/2026)", () => {
       name: "Hades",
       price: 47.49,
       url: "https://www.nuuvem.com/br-pt/item/hades",
-      ga4_item: { item_category: "PC" },
+      ga4_item: { item_category: "PC", item_category3: "Steam" },
     }).replace(/"/g, "&quot;");
     const html = `<div data-wishlist-button-product-data-value="${pc}"></div>`;
-    expect(lerNuuvem(html, "Hades")).toMatchObject({ loja: "nuuvem", preco: 47.49 });
+    expect(lerNuuvem(html, "Hades")).toMatchObject({ loja: "nuuvem", preco: 47.49, chave: "Steam" });
   });
 });

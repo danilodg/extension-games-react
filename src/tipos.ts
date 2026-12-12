@@ -9,6 +9,11 @@ export interface Oferta {
   url: string;
   /** Capa do jogo, quando a loja informa. */
   imagem?: string;
+  /**
+   * Plataforma da chave quando a loja revende chave de outra (ex.: "Steam",
+   * "GOG.com"). Vem da Instant Gaming e da Nuuvem.
+   */
+  chave?: string;
 }
 
 export interface JogoDetectado {
@@ -24,6 +29,10 @@ export interface Favorito {
   imagem?: string | null;
   adicionadoEm: number;
   verificadoEm: number | null;
+  /** Melhor oferta encontrada na última verificação. */
+  ofertaAtual?: Oferta | null;
+  /** Melhor preço da verificação anterior: compara com o atual para saber se baixou. */
+  precoAnterior?: number | null;
 }
 
 export interface Sugestao {

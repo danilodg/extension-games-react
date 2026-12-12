@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Favorito, LojaId, Oferta } from "./tipos";
 import { montarLinkAfiliado } from "./config/afiliados";
 import { novoFavorito, verificarFavorito } from "./background/favoritos";
+import { economia, lojaDaChave, resumoFavorito, rotuloChave } from "./ui/regras";
 
 const vazio: Record<LojaId, string> = { steam: "", epic: "", gog: "", nuuvem: "", instantgaming: "" };
 
@@ -63,5 +64,88 @@ describe("favoritos", () => {
     const r = verificarFavorito(base, [oferta(150)], 1);
     expect(r.aviso).toBeNull();
     expect(r.favorito.menorPreco).toBe(100);
+  });
+
+  it("guarda a oferta de agora e o preço da verificação anterior", () => {
+    expect(base.ofertaAtual?.preco).toBe(100);
+    expect(base.precoAnterior).toBeNull();
+    const r = verificarFavorito(base, [oferta(90, "gog")], 1);
+    expect(r.favorito.ofertaAtual).toMatchObject({ preco: 90, loja: "gog" });
+    expect(r.favorito.precoAnterior).toBe(100);
+  });
+});
+
+describe("estado do favorito no cartão", () => {
+  const base: Favorito = novoFavorito("Jogo", [oferta(100)], 0);
+
+  it("recém-favoritado não aparece como baixou", () => {
+    expect(resumoFavorito(base)).toEqual({ preco: 100, loja: "epic", baixou: false, queda: 0 });
+  });
+
+  it("baixou quando o preço de agora é menor que o da verificação anterior", () => {
+    const f = verificarFavorito(base, [oferta(38, "instantgaming")], 1).favorito;
+    expect(resumoFavorito(f)).toEqual({ preco: 38, loja: "instantgaming", baixou: true, queda: 62 });
+  });
+
+  it("deixa de estar verde na verificação seguinte com o mesmo preço", () => {
+    const primeira = verificarFavorito(base, [oferta(80)], 1).favorito;
+    const segunda = verificarFavorito(primeira, [oferta(80)], 2).favorito;
+    expect(resumoFavorito(segunda).baixou).toBe(false);
+  });
+
+  it("preço que subiu não é baixa", () => {
+    const f = verificarFavorito(base, [oferta(120)], 1).favorito;
+    expect(resumoFavorito(f)).toMatchObject({ preco: 120, baixou: false });
+  });
+
+  it("favorito antigo (sem oferta guardada) usa o menor visto", () => {
+    const antigo: Favorito = {
+      chave: "jogo",
+      titulo: "Jogo",
+      menorPreco: 50,
+      lojaMenorPreco: "gog",
+      adicionadoEm: 0,
+      verificadoEm: 0,
+    };
+    expect(resumoFavorito(antigo)).toEqual({ preco: 50, loja: "gog", baixou: false, queda: 0 });
+  });
+});
+
+describe("tipo de chave", () => {
+  const com = (loja: LojaId, chave?: string): Oferta => ({ ...oferta(10, loja), ...(chave ? { chave } : {}) });
+
+  it("reconhece a loja da chave", () => {
+    expect(lojaDaChave("Steam")).toBe("steam");
+    expect(lojaDaChave("GOG.com")).toBe("gog");
+    expect(lojaDaChave("Epic Games")).toBe("epic");
+    expect(lojaDaChave("Microsoft Store")).toBeNull();
+    expect(lojaDaChave(undefined)).toBeNull();
+  });
+
+  it("monta o selo quando a loja revende chave de outra", () => {
+    expect(rotuloChave(com("instantgaming", "Steam"))).toBe("chave Steam");
+    expect(rotuloChave(com("instantgaming", "GOG.com"))).toBe("chave GOG");
+    expect(rotuloChave(com("nuuvem", "Ubisoft Connect"))).toBe("chave Ubisoft Connect");
+  });
+
+  it("sem selo quando não há informação ou a chave é da própria loja", () => {
+    expect(rotuloChave(com("nuuvem"))).toBeNull();
+    expect(rotuloChave(com("steam", "Steam"))).toBeNull();
+  });
+});
+
+describe("economia em relação à loja da página", () => {
+  const lista = [oferta(17.9, "instantgaming"), oferta(23.74, "gog"), oferta(47.49, "steam")];
+
+  it("diferença entre a loja da página e a mais barata", () => {
+    expect(economia(lista, "steam")).toBe(29.59);
+    expect(economia(lista, "gog")).toBe(5.84);
+  });
+
+  it("zero quando a página já é a mais barata, a loja não vende ou não há página", () => {
+    expect(economia(lista, "instantgaming")).toBe(0);
+    expect(economia(lista, "epic")).toBe(0);
+    expect(economia(lista)).toBe(0);
+    expect(economia(null, "steam")).toBe(0);
   });
 });

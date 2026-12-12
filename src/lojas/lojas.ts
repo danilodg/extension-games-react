@@ -1,11 +1,11 @@
 import type { LojaId } from "../tipos";
 
-export const LOJAS: Record<LojaId, { nome: string; cor: string; sigla: string }> = {
-  steam: { nome: "Steam", cor: "#2a475e", sigla: "ST" },
-  epic: { nome: "Epic Games", cor: "#313131", sigla: "EP" },
-  gog: { nome: "GOG", cor: "#86328a", sigla: "GOG" },
-  nuuvem: { nome: "Nuuvem", cor: "#0a5cc2", sigla: "NV" },
-  instantgaming: { nome: "Instant Gaming", cor: "#ff5400", sigla: "IG" },
+export const LOJAS: Record<LojaId, { nome: string }> = {
+  steam: { nome: "Steam" },
+  epic: { nome: "Epic Games" },
+  gog: { nome: "GOG" },
+  nuuvem: { nome: "Nuuvem" },
+  instantgaming: { nome: "Instant Gaming" },
 };
 
 const formatador = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });

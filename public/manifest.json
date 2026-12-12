@@ -32,5 +32,17 @@
       "js": ["content.js"],
       "run_at": "document_idle"
     }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["lojas/*.png"],
+      "matches": [
+        "https://store.steampowered.com/*",
+        "https://store.epicgames.com/*",
+        "https://www.gog.com/*",
+        "https://www.nuuvem.com/*",
+        "https://www.instant-gaming.com/*"
+      ]
+    }
   ]
 }
