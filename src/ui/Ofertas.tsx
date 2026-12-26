@@ -151,7 +151,7 @@ export function BlocoOfertas({
     : ofertas && failedStoresNotice(falhas, ofertas.length > 0);
 
   let cabecalho: ReactNode;
-  if (erro) cabecalho = <>Preços em reais</>;
+  if (erro || ofertas?.length === 0) cabecalho = <>Preços em reais</>;
   else if (!ofertas) cabecalho = <>Comparando preços…</>;
   else if (ofertas.length === 1) cabecalho = <><b>Preço</b> em 1 loja</>;
   else cabecalho = <><b>Menor preço</b> em {ofertas.length} lojas</>;
