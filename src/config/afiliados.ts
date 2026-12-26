@@ -22,6 +22,11 @@ export const MODELOS_AFILIADO: Record<LojaId, string> = {
   steam: "",
 };
 
+/** Há código de afiliado em alguma loja? Só então o bloco avisa que os links são de afiliado. */
+export function hasAffiliateLinks(modelos: Record<LojaId, string> = MODELOS_AFILIADO): boolean {
+  return Object.values(modelos).some((modelo) => modelo.trim() !== "");
+}
+
 export function montarLinkAfiliado(
   loja: LojaId,
   url: string,

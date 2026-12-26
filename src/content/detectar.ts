@@ -14,7 +14,8 @@ const REGRAS: Regra[] = [
   },
   {
     loja: "epic",
-    pagina: /store\.epicgames\.com\/[^/]+\/p\//,
+    // a Epic usa /p/jogo e, em links antigos, /pt-BR/p/jogo
+    pagina: /store\.epicgames\.com\/(?:[^/]+\/)?p\//,
     seletores: ['[data-testid="pdp-title"]', "h1"],
   },
   {

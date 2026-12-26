@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import type { LojaId, Oferta } from "../tipos";
 import { formatarPreco, LOJAS } from "../lojas/lojas";
 import { normalizar } from "../lojas/titulos";
+import { hasAffiliateLinks } from "../config/afiliados";
 import { api } from "./mensageiro";
 import { economia, failedStoresNotice, lojaDaChave, rotuloChave } from "./regras";
 
@@ -257,7 +258,9 @@ export function BlocoOfertas({
       )}
 
       <footer className="pj-nv-pe">
-        Links com afiliado: você paga o mesmo preço e ajuda a manter a extensão.
+        {hasAffiliateLinks()
+          ? "Links com afiliado: você paga o mesmo preço e ajuda a manter a extensão."
+          : "Confira o preço final na loja antes de comprar."}
       </footer>
     </section>
   );

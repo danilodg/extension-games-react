@@ -17,8 +17,8 @@ estoque ficam de fora.
 
 O clique numa oferta abre a loja com o **código de afiliado**, configurado em
 `src/config/afiliados.ts` (ex.: Instant Gaming `{url}?igr=SEU_CODIGO`). O link só
-é montado no clique, e o bloco avisa que há links de afiliado (regra da Chrome
-Web Store).
+é montado no clique. Com algum código configurado, o bloco avisa que há links de afiliado (regra da Chrome
+Web Store); sem nenhum, o aviso não aparece.
 
 **Visual:** o bloco usa o tema da loja da página (Steam, Epic, GOG, Nuuvem,
 Instant Gaming) e os ícones oficiais das lojas (`public/lojas/*.png`, tirados do
@@ -110,4 +110,4 @@ supabase/migrations/       destaques da aba Buscar; favoritos por conta (etapa 2
 - Colocar os códigos de afiliado em `src/config/afiliados.ts`.
 - Etapa 2: conta (Supabase Auth com código por e-mail) para os favoritos irem para
   `public.favoritos` e acompanharem a pessoa em qualquer navegador.
-- Página de política de privacidade (exigida pela loja de extensões quando há login).
+- Publicar: textos, justificativas e imagens em `store/`; política em `PRIVACY.md`.

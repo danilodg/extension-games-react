@@ -45,11 +45,6 @@ async function promocoesComCache(): Promise<Promocoes> {
 // ---------- clique: só aqui o link de afiliado é montado ----------
 async function abrirOferta(oferta: Oferta): Promise<void> {
   await chrome.tabs.create({ url: montarLinkAfiliado(oferta.loja, oferta.url) });
-  const { cliques = {} } = (await chrome.storage.local.get("cliques")) as {
-    cliques?: Record<string, number>;
-  };
-  cliques[oferta.loja] = (cliques[oferta.loja] ?? 0) + 1;
-  await chrome.storage.local.set({ cliques });
 }
 
 // ---------- favoritos ----------

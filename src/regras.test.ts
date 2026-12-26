@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Favorito, LojaId, Oferta } from "./tipos";
-import { montarLinkAfiliado } from "./config/afiliados";
+import { hasAffiliateLinks, montarLinkAfiliado } from "./config/afiliados";
 import { novoFavorito, verificarFavorito } from "./background/favoritos";
 import { economia, failedStoresNotice, favoritosEmPromocao, lojaDaChave, resumoFavorito, rotuloChave } from "./ui/regras";
 
@@ -11,6 +11,11 @@ describe("link de afiliado", () => {
 
   it("sem modelo, abre o produto como está", () => {
     expect(montarLinkAfiliado("instantgaming", url, vazio)).toBe(url);
+  });
+
+  it("só há aviso de afiliado quando alguma loja tem código", () => {
+    expect(hasAffiliateLinks(vazio)).toBe(false);
+    expect(hasAffiliateLinks({ ...vazio, nuuvem: "{url}?a=1" })).toBe(true);
   });
 
   it("acrescenta o código no fim do link", () => {
