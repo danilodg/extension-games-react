@@ -10,7 +10,7 @@ import { economia, failedStoresNotice, lojaDaChave, rotuloChave } from "./regras
 export type Tema = LojaId | "padrao";
 
 /** Ícone oficial da loja (public/lojas/*.png, liberado às páginas no manifest). */
-export function IconeLoja({ loja, tamanho = "m" }: { loja: LojaId; tamanho?: "p" | "m" | "g" | "mini" }) {
+export function IconeLoja({ loja, tamanho = "m" }: { loja: LojaId; tamanho?: "p" | "m" | "g" | "mini" | "f" }) {
   return (
     <img
       className={`pj-ic pj-ic-${tamanho}`}

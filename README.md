@@ -23,7 +23,7 @@ Web Store); sem nenhum, o aviso não aparece.
 **Visual:** na página, uma faixa colada em cima da caixa de compra (`src/ui/PriceStrip.tsx`), com as cores da
 extensão nas cinco lojas: o melhor preço em destaque, a loja, o menor preço visto e a lista das outras lojas. Na Steam há
 uma faixa por edição à venda (até 4). No popup, o bloco completo mostra também o tipo de chave e quanto se economiza.
-Os ícones das lojas são os oficiais (`public/lojas/*.png`).
+Os ícones (`public/lojas/*.png`, 128 px) usam o símbolo de cada loja sobre um fundo na cor dela.
 
 **Preço da própria página:** é lido na tela (`src/content/ancoras.ts`) e entra na comparação quando a busca daquela loja
 não responde ou não acha a edição.

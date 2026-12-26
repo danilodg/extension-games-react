@@ -4,7 +4,7 @@ import { hasAffiliateLinks } from "../config/afiliados";
 import { formatarPreco, LOJAS } from "../lojas/lojas";
 import { api } from "./mensageiro";
 import { Estrela, IconeLoja, useOfertas } from "./Ofertas";
-import { failedStoresNotice, lowerThanNow, withPagePrice } from "./regras";
+import { compareWithBest, failedStoresNotice, lowerThanNow, withPagePrice } from "./regras";
 
 interface PriceStripProps {
   titulo: string;
@@ -118,17 +118,48 @@ export function PriceStrip({ titulo, loja, precoNaPagina }: PriceStripProps) {
 
       {aberta && ofertas && (
         <div className="pj-fx-lista">
-          {ofertas.map((o) => (
-            <button key={o.loja} className="pj-fx-item" onClick={() => abrir(o)} disabled={o.loja === loja}>
-              <IconeLoja loja={o.loja} tamanho="p" />
-              <span>
-                {LOJAS[o.loja].nome}
-                {o.loja === loja && " (aqui)"}
-              </span>
-              {o.desconto > 0 && <em>-{o.desconto}%</em>}
-              <b>{formatarPreco(o.preco)}</b>
-            </button>
-          ))}
+          {ofertas.map((o) => {
+            const { menor: barata, texto } = compareWithBest(o, ofertas);
+            const nestaPagina = o.loja === loja;
+            return (
+              <button
+                key={o.loja}
+                className={`pj-fx-item${barata ? " pj-fx-barata" : ""}`}
+                onClick={() => abrir(o)}
+                disabled={nestaPagina}
+              >
+                <IconeLoja loja={o.loja} tamanho="f" />
+                <span className="pj-fx-loja">
+                  <strong>{LOJAS[o.loja].nome}</strong>
+                  <small>
+                    {nestaPagina && (
+                      <>
+                        <span className="pj-fx-largo">Você está aqui</span>
+                        <span className="pj-fx-curto">Aqui</span>
+                        {" · "}
+                      </>
+                    )}
+                    {texto}
+                  </small>
+                </span>
+                {o.desconto > 0 && <em>-{o.desconto}%</em>}
+                <span className="pj-fx-valor">
+                  {o.precoOriginal !== null && o.precoOriginal > o.preco && <s>{formatarPreco(o.precoOriginal)}</s>}
+                  <b>{formatarPreco(o.preco)}</b>
+                </span>
+                {nestaPagina ? (
+                  <span className="pj-fx-ir pj-fx-ir-aqui">Aqui</span>
+                ) : (
+                  <span className="pj-fx-ir">
+                    <span className="pj-fx-ir-txt">Ir à loja</span>
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                      <path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                )}
+              </button>
+            );
+          })}
           {aviso && (
             <div className="pj-fx-linha pj-fx-aviso">
               <span>{aviso}</span>

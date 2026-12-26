@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Favorito, LojaId, Oferta } from "./tipos";
 import { hasAffiliateLinks, montarLinkAfiliado } from "./config/afiliados";
 import { novoFavorito, verificarFavorito } from "./background/favoritos";
-import { economia, failedStoresNotice, lowerThanNow, withPagePrice, favoritosEmPromocao, lojaDaChave, resumoFavorito, rotuloChave } from "./ui/regras";
+import { economia, compareWithBest, failedStoresNotice, lowerThanNow, withPagePrice, favoritosEmPromocao, lojaDaChave, resumoFavorito, rotuloChave } from "./ui/regras";
 
 const vazio: Record<LojaId, string> = { steam: "", epic: "", gog: "", nuuvem: "", instantgaming: "" };
 
@@ -178,6 +178,23 @@ describe("economia em relação à loja da página", () => {
     expect(economia(lista, "epic")).toBe(0);
     expect(economia(lista)).toBe(0);
     expect(economia(null, "steam")).toBe(0);
+  });
+});
+
+describe("comparação de cada loja com a mais barata", () => {
+  const texto = (o: { texto: string }) => o.texto.replace(/\s/g, " ");
+
+  it("diz quanto custa a mais", () => {
+    const lista = [oferta(169.9, "nuuvem"), oferta(178.42, "steam")];
+    expect(compareWithBest(lista[0], lista)).toEqual({ menor: true, texto: "Menor preço" });
+    expect(compareWithBest(lista[1], lista).menor).toBe(false);
+    expect(texto(compareWithBest(lista[1], lista))).toBe("R$ 8,52 a mais");
+  });
+
+  it("no empate, as duas são as mais baratas", () => {
+    const lista = [oferta(119.6, "steam"), oferta(119.6, "epic"), oferta(236.86, "instantgaming")];
+    expect(lista.map((o) => compareWithBest(o, lista).menor)).toEqual([true, true, false]);
+    expect(compareWithBest(lista[1], lista).texto).toBe("Mesmo menor preço");
   });
 });
 

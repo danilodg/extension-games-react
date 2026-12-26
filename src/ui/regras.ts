@@ -1,6 +1,6 @@
 // Regras puras do visual (sem React nem chrome.*), testadas em src/regras.test.ts.
 import type { Favorito, LojaId, LowestSeen, Oferta } from "../tipos";
-import { LOJAS } from "../lojas/lojas";
+import { formatarPreco, LOJAS } from "../lojas/lojas";
 
 const LOJA_DA_CHAVE: [RegExp, LojaId][] = [
   [/steam/i, "steam"],
@@ -41,6 +41,16 @@ export function withPagePrice(ofertas: Oferta[], loja: LojaId, titulo: string, p
   if (preco === null || ofertas.some((o) => o.loja === loja)) return ofertas;
   const daPagina: Oferta = { loja, titulo, preco, precoOriginal: null, desconto: 0, url: "" };
   return [...ofertas, daPagina].sort((a, b) => a.preco - b.preco);
+}
+
+/** Compara uma oferta com a mais barata da lista; no empate, todas as mais baratas contam. */
+export function compareWithBest(oferta: Oferta, ofertas: Oferta[]): { menor: boolean; texto: string } {
+  const minimo = Math.min(...ofertas.map((o) => o.preco));
+  if (oferta.preco > minimo) {
+    return { menor: false, texto: `${formatarPreco(oferta.preco - minimo)} a mais` };
+  }
+  const empate = ofertas.filter((o) => o.preco === minimo).length > 1;
+  return { menor: true, texto: empate ? "Mesmo menor preço" : "Menor preço" };
 }
 
 /** Menor visto que vale mostrar: nulo quando o preço de agora já é o menor. */
