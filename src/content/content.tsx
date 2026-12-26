@@ -1,74 +1,68 @@
 import { createRoot, type Root } from "react-dom/client";
-import type { JogoDetectado } from "../tipos";
 import { api } from "../ui/mensageiro";
-import { BlocoOfertas, useOfertas } from "../ui/Ofertas";
-import { encontrarAncora, inserir } from "./ancoras";
+import { PriceStrip } from "../ui/PriceStrip";
+import { findPriceTargets, inserir } from "./ancoras";
 import { detectarJogo } from "./detectar";
 import estilos from "../ui/estilos.css?inline";
 
-// Bloco que entra na própria página da loja, junto da caixa de compra, com o tema dela.
-function Bloco({ jogo }: { jogo: JogoDetectado }) {
-  const dados = useOfertas(jogo.titulo);
-  return (
-    <div className={`pj-pagina pj-pagina-${jogo.loja}`}>
-      <BlocoOfertas {...dados} titulo={jogo.titulo} lojaAtual={jogo.loja} tema={jogo.loja} />
-    </div>
-  );
+// Faixa colada em cima de cada caixa de compra da loja, em shadow DOM (o CSS da
+// loja não interfere). Na Steam há uma por edição.
+interface Montada {
+  hospedeiro: HTMLElement;
+  raiz: Root;
+  /** Preço da página já mostrado; indefinido antes do primeiro desenho. */
+  preco?: number | null;
 }
 
-// ---------- montagem em shadow DOM (o CSS da loja não interfere) ----------
-let raiz: Root | null = null;
-let hospedeiro: HTMLElement | null = null;
+const montadas = new Map<string, Montada>();
 let ultimo = "";
 
-function criarHospedeiro(): HTMLElement {
-  const h = document.createElement("div");
-  h.id = "promo-jogos-bloco";
-  h.style.display = "block";
-  // o bloco usa container query (tamanho contido): sem largura explícita ele
-  // encolhe a zero em colunas flex centradas, como a da Instant Gaming
-  h.style.width = "100%";
-  h.style.alignSelf = "stretch";
-  // na GOG a caixa de compra é flex de altura fixa: não deixa o bloco encolher
-  h.style.flex = "none";
-  h.style.boxSizing = "border-box";
-  const sombra = h.attachShadow({ mode: "open" });
+function criar(loja: string): Montada {
+  const hospedeiro = document.createElement("div");
+  hospedeiro.className = "promo-jogos-faixa";
+  // largura e margens que colam a faixa na caixa de cada loja: estilos.css, :host
+  hospedeiro.dataset.loja = loja;
+  const sombra = hospedeiro.attachShadow({ mode: "open" });
   const estilo = document.createElement("style");
   estilo.textContent = estilos;
   const conteiner = document.createElement("div");
   conteiner.className = "pj-raiz";
   sombra.append(estilo, conteiner);
-  raiz = createRoot(conteiner);
-  return h;
+  return { hospedeiro, raiz: createRoot(conteiner) };
 }
 
-function desmontar() {
-  raiz?.unmount();
-  hospedeiro?.remove();
-  raiz = null;
-  hospedeiro = null;
+function desmontar(titulo: string) {
+  const m = montadas.get(titulo);
+  m?.raiz.unmount();
+  m?.hospedeiro.remove();
+  montadas.delete(titulo);
 }
 
 // As lojas (a Epic principalmente) trocam de página e redesenham a caixa de
-// compra sem recarregar: confere sempre e recoloca o bloco se ele sumir.
+// compra sem recarregar: confere sempre e recoloca a faixa se ela sumir.
 function conferir() {
   const jogo = detectarJogo(location.href, document);
   const assinatura = jogo ? `${jogo.loja}|${jogo.titulo}` : "";
-
   if (assinatura !== ultimo) {
     ultimo = assinatura;
-    desmontar();
+    [...montadas.keys()].forEach(desmontar);
     api.jogoDetectado(jogo).catch(() => undefined);
   }
   if (!jogo) return;
 
-  const ancora = encontrarAncora(jogo.loja, document);
-  if (!ancora) return;
-  if (!hospedeiro) {
-    hospedeiro = criarHospedeiro();
-    raiz!.render(<Bloco jogo={jogo} />);
+  for (const alvo of findPriceTargets(jogo, document)) {
+    let m = montadas.get(alvo.titulo);
+    if (!m) {
+      m = criar(jogo.loja);
+      montadas.set(alvo.titulo, m);
+    }
+    // o preço da página pode aparecer depois da faixa ou mudar com a edição escolhida
+    if (m.preco === undefined || (alvo.precoNaPagina !== null && alvo.precoNaPagina !== m.preco)) {
+      m.preco = alvo.precoNaPagina;
+      m.raiz.render(<PriceStrip titulo={alvo.titulo} loja={jogo.loja} precoNaPagina={m.preco} />);
+    }
+    if (!m.hospedeiro.isConnected) inserir(m.hospedeiro, alvo);
   }
-  if (!hospedeiro.isConnected) inserir(hospedeiro, ancora);
 }
 
 conferir();

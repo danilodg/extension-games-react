@@ -1139,7 +1139,7 @@
 }
 
 .pj-filtro[aria-pressed="true"] {
-  background: rgba(52, 211, 153, 0.12);
+  background: var(--fx-verde-leve);
   border-color: rgba(52, 211, 153, 0.55);
   color: var(--pj-texto) !important;
 }
@@ -1282,4 +1282,359 @@
   margin: 10px 2px 0;
   color: #6f7b8e;
   font-size: 10.5px;
+}
+
+/* ---------- faixa colada em cima da caixa de compra ---------- */
+:host(.promo-jogos-faixa) {
+  display: block;
+  flex: none;
+  align-self: stretch;
+  box-sizing: border-box;
+}
+
+/* aqui a faixa fica dentro do cartão: anula o espaço interno dele. O !important
+   é para o CSS da loja, que por fora vence o :host */
+:host([data-loja="nuuvem"]) {
+  width: calc(100% + 56px) !important;
+  margin: -28px -28px 0 !important;
+}
+
+:host([data-loja="instantgaming"]) {
+  width: calc(100% + 60px) !important;
+  margin: -25px -30px 18px !important;
+}
+
+:host([data-loja="gog"]) {
+  width: 100%;
+}
+
+:host([data-loja="epic"]) {
+  margin-bottom: 14px !important;
+}
+
+/* cores da extensão em todas as lojas, para a faixa se destacar da página */
+.pj-fx {
+  --fx-grad: linear-gradient(100deg, #34d399, #0ea5e9);
+  --fx-sobre: #04130d;
+  --fx-fundo: #0d141d;
+  --fx-tx: #eaf2f8;
+  --fx-mut: #9fb0c2;
+  --fx-verde: #34d399;
+  --fx-linha: rgba(255, 255, 255, 0.1);
+  --fx-verde-leve: rgba(52, 211, 153, 0.12);
+  --fx-estrela: #f59e0b;
+  container-type: inline-size;
+  overflow: hidden;
+  background: var(--fx-fundo);
+  color: var(--fx-tx);
+  font-family: system-ui, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.pj-fx-steam {
+  border-radius: 4px 4px 0 0;
+}
+
+.pj-fx-nuuvem {
+  border-radius: 20px 20px 0 0;
+}
+
+.pj-fx-instantgaming {
+  border-radius: 10px 10px 0 0;
+}
+
+.pj-fx-epic {
+  border-radius: 8px;
+}
+
+.pj-fx button {
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pj-fx button:disabled {
+  cursor: default;
+}
+
+.pj-fx button:focus-visible {
+  outline: 2px solid var(--fx-verde);
+  outline-offset: -2px;
+}
+
+.pj-fx b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pj-fx em {
+  color: var(--fx-verde);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.pj-fx-topo {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  min-height: 54px;
+  padding-right: 12px;
+}
+
+.pj-fx-bloco {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  background: var(--fx-grad);
+  color: var(--fx-sobre);
+}
+
+.pj-fx-clicavel {
+  cursor: pointer;
+}
+
+.pj-fx-clicavel:hover {
+  filter: brightness(1.08);
+}
+
+.pj-fx-bloco > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.pj-fx-bloco small {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.pj-fx-bloco b {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.pj-fx-marca {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--fx-sobre);
+  color: var(--fx-verde);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.pj-fx-linhas {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+  padding: 6px 0;
+}
+
+.pj-fx-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 7px;
+}
+
+.pj-fx-linha strong,
+.pj-fx .pj-fx-oferta {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pj-fx-oferta:hover {
+  text-decoration: underline;
+}
+
+.pj-fx-menor {
+  color: var(--fx-mut);
+}
+
+.pj-fx-menor b {
+  color: var(--fx-tx);
+}
+
+.pj-fx-acoes {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pj-fx .pj-fx-mais,
+.pj-fx .pj-fx-fav {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 30px;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: var(--fx-mut);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pj-fx-mais:hover,
+.pj-fx-fav:hover {
+  background: var(--fx-linha);
+}
+
+.pj-fx-mais[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.pj-fx .pj-fx-fav.pj-ativo {
+  color: var(--fx-estrela);
+}
+
+.pj-fx-lista {
+  padding: 4px 8px 8px;
+  border-top: 1px solid var(--fx-linha);
+}
+
+.pj-fx .pj-fx-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 34px;
+  padding: 3px 6px;
+  border-radius: 7px;
+}
+
+.pj-fx-item > span {
+  flex: 1;
+}
+
+.pj-fx-item:hover:enabled {
+  background: var(--fx-linha);
+}
+
+.pj-fx .pj-fx-item:first-child {
+  background: var(--fx-verde-leve);
+}
+
+.pj-fx-item:first-child b {
+  color: var(--fx-verde);
+}
+
+.pj-fx-aviso {
+  padding: 6px;
+  color: var(--fx-mut);
+  font-size: 12px;
+}
+
+.pj-fx .pj-fx-link {
+  color: var(--fx-tx);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* o cartão da GOG é preso por baixo e cresceria para cima: a lista abre por cima dele */
+.pj-fx-gog {
+  position: relative;
+  z-index: 5;
+  overflow: visible;
+}
+
+.pj-fx-gog .pj-fx-lista {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--fx-fundo);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* sem espaço para a loja e a data do menor preço: aparecem ao passar o mouse */
+@container (max-width: 600px) {
+  .pj-fx-quando {
+    display: none;
+  }
+}
+
+/* coluna estreita (Nuuvem, GOG, Epic): botões um sobre o outro */
+@container (max-width: 440px) {
+  .pj-fx-topo {
+    gap: 9px;
+    padding-right: 8px;
+  }
+
+  .pj-fx-bloco {
+    gap: 8px;
+    padding: 6px 10px;
+  }
+
+  .pj-fx-bloco b {
+    font-size: 18px;
+  }
+
+  .pj-fx-linhas {
+    font-size: 12px;
+  }
+
+  .pj-fx-visto {
+    display: none;
+  }
+
+  .pj-fx-acoes {
+    flex-direction: column-reverse;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 0;
+  }
+
+  .pj-fx .pj-fx-mais,
+  .pj-fx .pj-fx-fav {
+    min-height: 25px;
+    padding: 0 4px;
+    font-size: 11px;
+  }
+}
+
+@container (max-width: 360px) {
+  .pj-fx-linha {
+    gap: 0 5px;
+  }
+
+  .pj-fx-bloco {
+    padding: 6px 8px;
+  }
+
+  .pj-fx-bloco small {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+
+  .pj-fx-bloco b {
+    font-size: 16px;
+  }
+
+  .pj-fx-marca {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    font-size: 10.5px;
+  }
+
+  .pj-fx-mais-txt {
+    display: none;
+  }
 }

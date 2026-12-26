@@ -1,9 +1,10 @@
-import type { Favorito, JogoDetectado, Mensagem, Oferta, SearchResult } from "../tipos";
+import type { Favorito, JogoDetectado, LowestSeen, Mensagem, Oferta, SearchResult } from "../tipos";
 import { buscarOfertas, buscarPromocoes, sugerirJogos } from "../lojas/buscar";
 import type { Promocoes } from "../lojas/promocoes";
 import { formatarPreco, LOJAS } from "../lojas/lojas";
 import { normalizar } from "../lojas/titulos";
 import { montarLinkAfiliado } from "../config/afiliados";
+import { updateLowestSeen } from "./lowest-seen";
 import { lastKnownPrice, novoFavorito, verificarFavorito } from "./favoritos";
 
 const CACHE_MS = 30 * 60 * 1000;
@@ -24,12 +25,22 @@ async function ofertasComCache(titulo: string, forcar = false): Promise<SearchRe
       | undefined;
     const validade = salvo?.falhas.length ? CACHE_FALHA_MS : CACHE_MS;
     if (salvo && Date.now() - salvo.em < validade) {
-      return { ofertas: salvo.ofertas, falhas: salvo.falhas };
+      return { ofertas: salvo.ofertas, falhas: salvo.falhas, menorVisto: salvo.menorVisto };
     }
   }
-  const resultado = await buscarOfertas(titulo);
+  const busca = await buscarOfertas(titulo);
+  const resultado = { ...busca, menorVisto: await registrarMenorVisto(titulo, busca.ofertas[0]) };
   await chrome.storage.session.set({ [chave]: { em: Date.now(), ...resultado } });
   return resultado;
+}
+
+// ---------- menor preço visto (fica no navegador, uma chave por jogo) ----------
+async function registrarMenorVisto(titulo: string, melhor: Oferta | undefined): Promise<LowestSeen | null> {
+  const chave = `menor:${normalizar(titulo)}`;
+  const anterior = (await chrome.storage.local.get(chave))[chave] as LowestSeen | undefined;
+  const novo = updateLowestSeen(anterior, melhor, Date.now());
+  if (novo && novo !== anterior) await chrome.storage.local.set({ [chave]: novo });
+  return novo;
 }
 
 // ---------- promoções do momento (tela inicial da aba Buscar), cache de 3 h ----------
@@ -91,7 +102,7 @@ async function avisarPromocao(fav: Favorito, oferta: Oferta): Promise<void> {
   await chrome.storage.local.set({ [id]: oferta });
   chrome.notifications.create(id, {
     type: "basic",
-    iconUrl: "icon.png",
+    iconUrl: "icons/128.png",
     title: queda > 0 ? `${fav.titulo} baixou ${queda}%` : `Promoção: ${fav.titulo}`,
     message: `${formatarPreco(oferta.preco)} na ${LOJAS[oferta.loja].nome}${antes}`,
     buttons: [{ title: "Ver oferta" }],

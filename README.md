@@ -1,7 +1,7 @@
 # Promoções de Jogos
 
 Extensão para Edge e Chrome (Manifest V3) que, na página de um jogo na
-**Steam**, **Epic** ou **GOG**, mostra junto da caixa de compra o preço **em reais**
+**Steam**, **Epic**, **GOG**, **Nuuvem** ou **Instant Gaming**, mostra em cima da caixa de compra o preço **em reais**
 nas lojas:
 
 | Loja | De onde vem o preço |
@@ -20,10 +20,16 @@ O clique numa oferta abre a loja com o **código de afiliado**, configurado em
 é montado no clique. Com algum código configurado, o bloco avisa que há links de afiliado (regra da Chrome
 Web Store); sem nenhum, o aviso não aparece.
 
-**Visual:** o bloco usa o tema da loja da página (Steam, Epic, GOG, Nuuvem,
-Instant Gaming) e os ícones oficiais das lojas (`public/lojas/*.png`, tirados do
-ícone de cada site). O destaque mostra a mais barata, o tipo de chave quando a
-loja revende chave de outra plataforma e quanto se economiza em relação à loja da página.
+**Visual:** na página, uma faixa colada em cima da caixa de compra (`src/ui/PriceStrip.tsx`), com as cores da
+extensão nas cinco lojas: o melhor preço em destaque, a loja, o menor preço visto e a lista das outras lojas. Na Steam há
+uma faixa por edição à venda (até 4). No popup, o bloco completo mostra também o tipo de chave e quanto se economiza.
+Os ícones das lojas são os oficiais (`public/lojas/*.png`).
+
+**Preço da própria página:** é lido na tela (`src/content/ancoras.ts`) e entra na comparação quando a busca daquela loja
+não responde ou não acha a edição.
+
+**Menor visto:** a extensão guarda, por jogo, o menor preço que já viu neste navegador
+(`src/background/lowest-seen.ts`). Não é o menor preço histórico do jogo: só conta desde a primeira visita.
 
 **Loja que não responde:** as outras continuam, e o bloco diz qual ficou de fora, com **Tentar de novo**.
 
@@ -97,7 +103,7 @@ src/
   lojas/                   busca e leitura de cada loja, comparação de títulos,
                            vitrines de promoção (promocoes.ts) e destaques (destaques.ts)
   background/              service worker: busca com cache, clique, favoritos, alarmes, notificações
-  content/                 detecta o jogo na página e coloca o bloco junto da caixa de compra
+  content/                 detecta o jogo na página e coloca a faixa em cima da caixa de compra
   config/supabase.ts       URL e chave pública do Supabase (do .env.local)
   ui/                      componentes, regras do visual (regras.ts) e CSS do bloco e do popup
   ui/InicioBusca.tsx       tela inicial da aba Buscar (favoritos em promoção, destaques, promoções)

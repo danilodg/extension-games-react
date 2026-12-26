@@ -7,7 +7,7 @@ Ela não tem conta, não tem anúncios e não envia dados a nenhum servidor noss
 
 ## O que a extensão lê
 
-- **O nome do jogo e a loja da página aberta**, só nas páginas dessas cinco lojas. Serve para mostrar a
+- **O nome do jogo, o preço e a loja da página aberta**, só nas páginas dessas cinco lojas. Serve para mostrar a
   comparação de preços ali mesmo. A extensão não lê nenhum outro site.
 - **O que você digita na busca** da extensão, para sugerir jogos.
 
@@ -22,6 +22,8 @@ As capas dos jogos são carregadas dos servidores de imagem das lojas.
 ## O que fica guardado no seu navegador
 
 - **Favoritos:** nome do jogo, capa, ofertas e preços vistos. Ficam até você tirar o favorito ou remover a extensão.
+- **Menor preço visto:** nome de cada jogo cujos preços foram comparados, o menor preço, a loja e as datas. Fica até
+  você remover a extensão.
 - **Avisos de promoção:** a oferta de cada aviso, até você abrir ou fechar o aviso.
 - **Preços consultados e jogo de cada aba:** temporários, somem quando o navegador fecha.
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Favorito, LojaId, Oferta } from "./tipos";
 import { hasAffiliateLinks, montarLinkAfiliado } from "./config/afiliados";
 import { novoFavorito, verificarFavorito } from "./background/favoritos";
-import { economia, failedStoresNotice, favoritosEmPromocao, lojaDaChave, resumoFavorito, rotuloChave } from "./ui/regras";
+import { economia, failedStoresNotice, lowerThanNow, withPagePrice, favoritosEmPromocao, lojaDaChave, resumoFavorito, rotuloChave } from "./ui/regras";
 
 const vazio: Record<LojaId, string> = { steam: "", epic: "", gog: "", nuuvem: "", instantgaming: "" };
 
@@ -178,6 +178,30 @@ describe("economia em relação à loja da página", () => {
     expect(economia(lista, "epic")).toBe(0);
     expect(economia(lista)).toBe(0);
     expect(economia(null, "steam")).toBe(0);
+  });
+});
+
+describe("menor preço visto na faixa", () => {
+  const visto = { loja: "nuuvem" as const, preco: 20, em: 1, desde: 1 };
+
+  it("só aparece com valor quando é menor que o de agora", () => {
+    expect(lowerThanNow(visto, oferta(50))).toBe(visto);
+    expect(lowerThanNow(visto, oferta(20))).toBeNull();
+    expect(lowerThanNow(visto, oferta(10))).toBeNull();
+    expect(lowerThanNow(null, oferta(10))).toBeNull();
+  });
+});
+
+describe("preço lido na página", () => {
+  it("entra na ordem quando a busca não achou a edição", () => {
+    const r = withPagePrice([oferta(328, "nuuvem")], "steam", "Edição", 300);
+    expect(r.map((o) => [o.loja, o.preco])).toEqual([["steam", 300], ["nuuvem", 328]]);
+  });
+
+  it("não repete a loja que já respondeu", () => {
+    const lista = [oferta(50, "steam")];
+    expect(withPagePrice(lista, "steam", "Jogo", 60)).toBe(lista);
+    expect(withPagePrice(lista, "gog", "Jogo", null)).toBe(lista);
   });
 });
 

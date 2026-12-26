@@ -20,6 +20,17 @@ export interface Oferta {
 export interface SearchResult {
   ofertas: Oferta[];
   falhas: LojaId[];
+  menorVisto?: LowestSeen | null;
+}
+
+/** Menor preço que a extensão já viu para um jogo, guardado neste navegador. */
+export interface LowestSeen {
+  loja: LojaId;
+  preco: number;
+  /** Quando esteve nesse preço pela última vez. */
+  em: number;
+  /** Quando a extensão viu o jogo pela primeira vez. */
+  desde: number;
 }
 
 export interface JogoDetectado {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import type { LojaId, Oferta } from "../tipos";
+import type { LojaId, LowestSeen, Oferta } from "../tipos";
 import { formatarPreco, LOJAS } from "../lojas/lojas";
 import { normalizar } from "../lojas/titulos";
 import { hasAffiliateLinks } from "../config/afiliados";
@@ -40,6 +40,7 @@ interface UseOfertas {
   ofertas: Oferta[] | null;
   /** Lojas que não responderam nesta comparação. */
   falhas: LojaId[];
+  menorVisto: LowestSeen | null;
   erro: boolean;
   tentando: boolean;
   tentarDeNovo: () => void;
@@ -50,6 +51,7 @@ interface UseOfertas {
 export function useOfertas(titulo: string | null): UseOfertas {
   const [ofertas, setOfertas] = useState<Oferta[] | null>(null);
   const [falhas, setFalhas] = useState<LojaId[]>([]);
+  const [menorVisto, setMenorVisto] = useState<LowestSeen | null>(null);
   const [erro, setErro] = useState(false);
   const [tentando, setTentando] = useState(false);
   // resposta de um pedido antigo (outro jogo, tentativa anterior) é ignorada
@@ -70,6 +72,7 @@ export function useOfertas(titulo: string | null): UseOfertas {
           // sem resposta de ninguém, os preços que já estavam na tela continuam
           if (!nenhumaRespondeu) setOfertas(r.ofertas);
           setFalhas(r.falhas);
+          setMenorVisto(r.menorVisto ?? null);
         })
         .catch(() => {
           if (meu === pedido.current) setErro(true);
@@ -88,6 +91,7 @@ export function useOfertas(titulo: string | null): UseOfertas {
     let ativo = true;
     setOfertas(null);
     setFalhas([]);
+    setMenorVisto(null);
     setErro(false);
     carregar(false);
     api
@@ -107,7 +111,7 @@ export function useOfertas(titulo: string | null): UseOfertas {
       .catch(() => undefined);
   }, [titulo, ofertas]);
 
-  return { ofertas, falhas, erro, tentando, tentarDeNovo, favorito, alternarFavorito };
+  return { ofertas, falhas, menorVisto, erro, tentando, tentarDeNovo, favorito, alternarFavorito };
 }
 
 /** Selo "chave Steam" quando a loja revende chave de outra plataforma. */

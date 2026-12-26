@@ -1,5 +1,5 @@
 // Regras puras do visual (sem React nem chrome.*), testadas em src/regras.test.ts.
-import type { Favorito, LojaId, Oferta } from "../tipos";
+import type { Favorito, LojaId, LowestSeen, Oferta } from "../tipos";
 import { LOJAS } from "../lojas/lojas";
 
 const LOJA_DA_CHAVE: [RegExp, LojaId][] = [
@@ -34,6 +34,18 @@ export function economia(ofertas: Oferta[] | null | undefined, lojaAtual?: LojaI
   const aqui = ofertas.find((o) => o.loja === lojaAtual);
   if (!aqui) return 0;
   return Math.max(0, Math.round((aqui.preco - melhor.preco) * 100) / 100);
+}
+
+/** Acrescenta o preço lido na página quando a busca da loja não achou aquela edição. */
+export function withPagePrice(ofertas: Oferta[], loja: LojaId, titulo: string, preco: number | null): Oferta[] {
+  if (preco === null || ofertas.some((o) => o.loja === loja)) return ofertas;
+  const daPagina: Oferta = { loja, titulo, preco, precoOriginal: null, desconto: 0, url: "" };
+  return [...ofertas, daPagina].sort((a, b) => a.preco - b.preco);
+}
+
+/** Menor visto que vale mostrar: nulo quando o preço de agora já é o menor. */
+export function lowerThanNow(menorVisto: LowestSeen | null, melhor: Oferta | undefined): LowestSeen | null {
+  return menorVisto && melhor && menorVisto.preco < melhor.preco ? menorVisto : null;
 }
 
 /** Frase para as lojas que não responderam; nulo quando todas responderam. */

@@ -14,10 +14,11 @@ Textos prontos para colar. O resumo vem do `public/manifest.json`.
 
 Compare o preço de um jogo de PC em cinco lojas, em reais, sem sair da página.
 
-Abra um jogo na Steam, Epic Games, GOG, Nuuvem ou Instant Gaming. A extensão mostra, junto do botão de compra, quanto ele custa nas outras lojas, qual está mais barata e quanto você economiza.
+Abra um jogo na Steam, Epic Games, GOG, Nuuvem ou Instant Gaming. A extensão mostra, em cima da caixa de compra, o melhor preço, em qual loja ele está e quanto o jogo custa nas outras.
 
 O que dá para fazer:
 • Ver o menor preço na própria página do jogo.
+• Ver o menor preço que a extensão já encontrou para aquele jogo desde a sua primeira visita.
 • Buscar qualquer jogo pelo ícone da extensão.
 • Ver as promoções do momento na Steam e na GOG e os jogos grátis da Epic.
 • Favoritar um jogo e receber um aviso quando o preço cair 5% ou mais. A conferência é feita a cada 6 horas, com o navegador aberto.
@@ -25,7 +26,7 @@ O que dá para fazer:
 
 Se uma loja não responder, a extensão avisa qual ficou de fora.
 
-Privacidade: sem conta, sem anúncios e sem coleta de dados. Os favoritos ficam só no seu navegador.
+Privacidade: sem conta, sem anúncios e sem coleta de dados. Os favoritos e os preços vistos ficam só no seu navegador.
 
 Os preços vêm das próprias lojas e podem mudar; confira o valor final antes de comprar. Esta extensão é independente e não tem vínculo com a Steam, Epic Games, GOG, Nuuvem ou Instant Gaming. Nomes e marcas pertencem aos seus donos.
 
@@ -35,13 +36,13 @@ Os preços vêm das próprias lojas e podem mudar; confira o valor final antes d
 
 | Permissão | Justificativa |
 |---|---|
-| `storage` | Guardar no navegador os jogos favoritos, os últimos preços vistos e, por pouco tempo, as comparações já feitas. |
+| `storage` | Guardar no navegador os jogos favoritos, os últimos preços vistos, o menor preço visto de cada jogo e, por pouco tempo, as comparações já feitas. |
 | `alarms` | Conferir o preço dos favoritos a cada 6 horas. |
 | `notifications` | Avisar quando o preço de um favorito cai. |
-| Acesso aos sites | Ler o nome do jogo na página das cinco lojas, mostrar ali a comparação e consultar o preço em cada uma. |
+| Acesso aos sites | Ler o nome e o preço do jogo na página das cinco lojas, mostrar ali a comparação e consultar o preço em cada uma. |
 
 - **Código remoto:** não usa.
-- **Dados:** marcar "Histórico da Web" ou "Conteúdo do site", conforme o painel descrever: a extensão lê o nome do jogo na página da loja e o envia às lojas para consultar o preço. Não marcar os demais.
+- **Dados:** marcar "Histórico da Web" ou "Conteúdo do site", conforme o painel descrever: a extensão lê o nome e o preço do jogo na página da loja e envia o nome às lojas para consultar o preço. Não marcar os demais.
 - **Declarações:** marcar as três (não vende dados, não usa para outra finalidade, não usa para crédito).
 
 ## Imagens

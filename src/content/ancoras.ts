@@ -1,75 +1,95 @@
-import type { LojaId } from "../tipos";
+import type { JogoDetectado, LojaId } from "../tipos";
+import { editionTitle, priceFromCents, priceFromJsonLd, priceFromText } from "./edicoes";
 
-export interface Ancora {
+/** Caixa de compra que recebe a faixa de preço em cima. */
+export interface PriceTarget {
   elemento: Element;
-  posicao: "antes" | "depois" | "dentroFim";
+  posicao: "antes" | "dentroInicio";
+  titulo: string;
+  /** Preço que a própria página mostra, quando dá para ler. */
+  precoNaPagina: number | null;
 }
 
 const LARGURA_COLUNA_EPIC = 460;
-
-function steam(doc: Document): Ancora | null {
-  const compra = doc.querySelector("#game_area_purchase");
-  return compra ? { elemento: compra, posicao: "antes" } : null;
-}
-
-function gog(doc: Document): Ancora | null {
-  const caixa = doc.querySelector(".product-actions");
-  return caixa ? { elemento: caixa, posicao: "dentroFim" } : null;
-}
-
-// A Epic muda as classes com frequência: parte do botão de compra e sobe até
-// a coluna lateral; o bloco entra logo depois do grupo que contém o botão.
-function epic(doc: Document): Ancora | null {
-  const botao =
-    doc.querySelector('[data-testid="purchase-cta-button"]') ??
-    [...doc.querySelectorAll("button")].find((b) =>
-      /^(comprar agora|buy now|obter|get|pré-compra|pre-purchase|no carrinho|adicionar ao carrinho|add to cart)$/i.test(
-        (b.textContent ?? "").trim(),
-      ),
-    );
-  if (!botao) return null;
-  let grupo: Element = botao;
-  while (
-    grupo.parentElement &&
-    grupo.parentElement !== doc.body &&
-    grupo.parentElement.getBoundingClientRect().width <= LARGURA_COLUNA_EPIC
-  ) {
-    grupo = grupo.parentElement;
-  }
-  // `grupo` é a coluna lateral inteira; o filho dela que contém o botão é o grupo de compra.
-  const filho = [...grupo.children].find((c) => c.contains(botao));
-  return { elemento: filho ?? botao, posicao: "depois" };
-}
+/** Cada edição da Steam consulta todas as lojas: limita para não pesar. */
+const MAXIMO_EDICOES = 4;
+const BOTAO_EPIC =
+  /^(compre agora|comprar agora|buy now|obter|obtenha|get|pré-compra|pré-compre|pre-purchase|no carrinho|adicionar ao carrinho|add to cart)$/i;
 
 function visivel(el: Element): boolean {
   return el.getBoundingClientRect().width > 0;
 }
 
-// A Nuuvem tem duas caixas de botões (celular e computador): usa a que aparece.
-function nuuvem(doc: Document): Ancora | null {
-  const caixa = [...doc.querySelectorAll(".product-buttons-box")].find(visivel);
-  return caixa ? { elemento: caixa, posicao: "depois" } : null;
+function unico(
+  elemento: Element | null | undefined,
+  posicao: PriceTarget["posicao"],
+  jogo: JogoDetectado,
+  lerPreco: (caixa: Element) => number | null,
+): PriceTarget[] {
+  return elemento ? [{ elemento, posicao, titulo: jogo.titulo, precoNaPagina: lerPreco(elemento) }] : [];
 }
 
-function instantgaming(doc: Document): Ancora | null {
-  const painel = doc.querySelector(".panel.item.wide") ?? doc.querySelector(".panel.item");
-  return painel ? { elemento: painel, posicao: "dentroFim" } : null;
+/** Uma faixa por edição à venda, com o nome e o preço da própria caixa. */
+function steam(doc: Document): PriceTarget[] {
+  const alvos: PriceTarget[] = [];
+  for (const caixa of doc.querySelectorAll("#game_area_purchase .game_area_purchase_game")) {
+    const titulo = editionTitle(caixa.querySelector("h1, h2")?.textContent);
+    const centavos = caixa.querySelector("[data-price-final]")?.getAttribute("data-price-final");
+    const preco = priceFromCents(centavos);
+    if (!titulo || preco === null || alvos.some((a) => a.titulo === titulo)) continue;
+    alvos.push({ elemento: caixa, posicao: "antes", titulo, precoNaPagina: preco });
+  }
+  return alvos.slice(0, MAXIMO_EDICOES);
 }
 
-const BUSCADORES: Record<LojaId, (doc: Document) => Ancora | null> = {
+// A Epic muda as classes com frequência: parte do botão de compra e sobe até o
+// grupo que também traz o preço, sem sair da coluna lateral.
+function epic(doc: Document, jogo: JogoDetectado): PriceTarget[] {
+  const botao = [...doc.querySelectorAll("button")].find(
+    (b) => BOTAO_EPIC.test((b.textContent ?? "").trim()) && visivel(b),
+  );
+  if (!botao) return [];
+  let grupo: Element = botao;
+  while (
+    grupo.parentElement &&
+    grupo.parentElement.getBoundingClientRect().width <= LARGURA_COLUNA_EPIC &&
+    !/R\$|grátis|free/i.test(grupo.textContent ?? "")
+  ) {
+    grupo = grupo.parentElement;
+  }
+  return unico(grupo, "antes", jogo, (g) => priceFromText(g.textContent));
+}
+
+const BUSCADORES: Record<LojaId, (doc: Document, jogo: JogoDetectado) => PriceTarget[]> = {
   steam,
-  gog,
   epic,
-  nuuvem,
-  instantgaming,
+  gog: (doc, jogo) =>
+    unico(doc.querySelector(".product-actions"), "dentroInicio", jogo, () =>
+      priceFromJsonLd([...doc.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent)),
+    ),
+  // a Nuuvem tem duas caixas (celular e computador): usa o cartão da que aparece
+  nuuvem: (doc, jogo) =>
+    unico(
+      [...doc.querySelectorAll(".product-buttons-box")].find(visivel)?.closest(".product-widget-container"),
+      "dentroInicio",
+      jogo,
+      () => {
+        // o preço fica em outro bloco do mesmo cartão, em centavos: {"v":16990,...}
+        const preco = [...doc.querySelectorAll(".product-widget-container .product-price[data-price]")].find(visivel);
+        return priceFromCents(preco?.getAttribute("data-price")?.match(/"v":(\d+)/)?.[1]);
+      },
+    ),
+  instantgaming: (doc, jogo) =>
+    unico(doc.querySelector(".panel.item.wide") ?? doc.querySelector(".panel.item"), "dentroInicio", jogo, (c) =>
+      priceFromText(c.querySelector(".total")?.textContent),
+    ),
 };
 
-export function encontrarAncora(loja: LojaId, doc: Document): Ancora | null {
-  return BUSCADORES[loja](doc);
+export function findPriceTargets(jogo: JogoDetectado, doc: Document): PriceTarget[] {
+  return BUSCADORES[jogo.loja](doc, jogo);
 }
 
-export function inserir(hospedeiro: Element, ancora: Ancora): void {
-  if (ancora.posicao === "antes") ancora.elemento.before(hospedeiro);
-  else if (ancora.posicao === "depois") ancora.elemento.after(hospedeiro);
-  else ancora.elemento.append(hospedeiro);
+export function inserir(hospedeiro: Element, alvo: PriceTarget): void {
+  if (alvo.posicao === "antes") alvo.elemento.before(hospedeiro);
+  else alvo.elemento.prepend(hospedeiro);
 }
