@@ -81,7 +81,10 @@ export async function buscarOfertas(titulo: string): Promise<SearchResult> {
       }
     }),
   );
-  return { ofertas: ofertas.sort((a, b) => a.preco - b.preco), falhas };
+  // no empate vale a ordem fixa das lojas, não a de quem respondeu primeiro
+  const ordem = Object.keys(BUSCADORES);
+  ofertas.sort((a, b) => a.preco - b.preco || ordem.indexOf(a.loja) - ordem.indexOf(b.loja));
+  return { ofertas, falhas };
 }
 
 export async function sugerirJogos(termo: string): Promise<Sugestao[]> {

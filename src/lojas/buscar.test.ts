@@ -68,6 +68,23 @@ describe("comparação entre as lojas", () => {
     expect(r.falhas).toEqual([]);
   });
 
+  it("no empate de preço, a ordem não depende de quem respondeu primeiro", async () => {
+    const steam = JSON.stringify({
+      items: [{ type: "app", name: "Hades", id: 1, price: { currency: "BRL", initial: 5000, final: 5000 } }],
+    });
+    const gog = JSON.stringify({
+      products: [{ title: "Hades", storeLink: "https://www.gog.com/en/game/hades", price: { finalMoney: { amount: "50.00", currency: "BRL" } } }],
+    });
+    vi.stubGlobal("fetch", async (endereco: string) => {
+      const { hostname } = new URL(endereco);
+      if (hostname === "catalog.gog.com") return new Response(gog);
+      if (hostname !== "store.steampowered.com") return new Response("", { status: 403 });
+      await new Promise((r) => setTimeout(r, 20));
+      return new Response(steam);
+    });
+    expect((await buscarOfertas("Hades")).ofertas.map((o) => o.loja)).toEqual(["steam", "gog"]);
+  });
+
   it("loja fora do ar entra nas falhas e as outras continuam", async () => {
     dublarLojas(["store.epicgames.com"]);
     const r = await buscarOfertas("Cyberpunk 2077");
