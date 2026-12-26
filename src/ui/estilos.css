@@ -397,6 +397,39 @@
   white-space: nowrap;
 }
 
+.pj-nv-falha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 10px 0;
+  padding: 8px 10px;
+  border: 1px dashed var(--borda);
+  border-radius: 8px;
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.pj-nv-falha span {
+  flex: 1;
+}
+
+.pj-nv-falha button {
+  flex: none;
+  padding: 5px 9px;
+  background: none;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  color: var(--tx);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pj-nv-falha button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .pj-nv-pe {
   padding: 9px 14px 11px;
   font-size: 10.5px;

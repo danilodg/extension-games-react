@@ -1,4 +1,5 @@
-import type { LojaId, Oferta, Sugestao } from "../tipos";
+import type { LojaId, Oferta, SearchResult, Sugestao } from "../tipos";
+import { toSearchTerm } from "./titulos";
 import {
   lerEpic,
   lerGog,
@@ -35,56 +36,58 @@ const BUSCADORES: Record<LojaId, (titulo: string) => Promise<Oferta | null>> = {
   steam: async (t) =>
     lerSteam(
       await baixar(
-        `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(t)}&l=portuguese&cc=br`,
+        `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(toSearchTerm(t))}&l=portuguese&cc=br`,
       ),
       t,
     ),
   epic: async (t) => {
     const params = new URLSearchParams({
       query: EPIC_QUERY,
-      variables: JSON.stringify({ keywords: t, country: "BR", locale: "pt-BR" }),
+      variables: JSON.stringify({ keywords: toSearchTerm(t), country: "BR", locale: "pt-BR" }),
     });
     return lerEpic(await baixar(`https://store.epicgames.com/graphql?${params}`), t);
   },
   gog: async (t) =>
     lerGog(
       await baixar(
-        `https://catalog.gog.com/v1/catalog?limit=10&query=like:${encodeURIComponent(t)}&productType=in:game,pack&countryCode=BR&currencyCode=BRL&locale=en-US`,
+        `https://catalog.gog.com/v1/catalog?limit=10&query=like:${encodeURIComponent(toSearchTerm(t))}&productType=in:game,pack&countryCode=BR&currencyCode=BRL&locale=en-US`,
       ),
       t,
     ),
   nuuvem: async (t) =>
     lerNuuvem(
-      await baixar(`https://www.nuuvem.com/br-pt/catalog/search/${encodeURIComponent(t)}`),
+      await baixar(`https://www.nuuvem.com/br-pt/catalog/search/${encodeURIComponent(toSearchTerm(t))}`),
       t,
     ),
   instantgaming: async (t) =>
     lerInstantGaming(
-      await baixar(`https://www.instant-gaming.com/pt/pesquisar/?q=${encodeURIComponent(t)}`),
+      await baixar(`https://www.instant-gaming.com/pt/pesquisar/?q=${encodeURIComponent(toSearchTerm(t))}`),
       t,
     ),
 };
 
-/** Consulta todas as lojas em paralelo; loja que falha só fica de fora. */
-export async function buscarOfertas(titulo: string): Promise<Oferta[]> {
-  const resultados = await Promise.allSettled(
-    Object.entries(BUSCADORES).map(([loja, buscar]) =>
-      buscar(titulo).catch((erro) => {
+/** Consulta todas as lojas em paralelo; a que falha entra em `falhas` e as outras continuam. */
+export async function buscarOfertas(titulo: string): Promise<SearchResult> {
+  const ofertas: Oferta[] = [];
+  const falhas: LojaId[] = [];
+  await Promise.all(
+    (Object.keys(BUSCADORES) as LojaId[]).map(async (loja) => {
+      try {
+        const oferta = await BUSCADORES[loja](titulo);
+        if (oferta) ofertas.push(oferta);
+      } catch (erro) {
         console.warn(`[promo-jogos] ${loja} falhou:`, erro);
-        return null;
-      }),
-    ),
+        falhas.push(loja);
+      }
+    }),
   );
-  return resultados
-    .map((r) => (r.status === "fulfilled" ? r.value : null))
-    .filter((o): o is Oferta => o !== null)
-    .sort((a, b) => a.preco - b.preco);
+  return { ofertas: ofertas.sort((a, b) => a.preco - b.preco), falhas };
 }
 
 export async function sugerirJogos(termo: string): Promise<Sugestao[]> {
   return lerSugestoesSteam(
     await baixar(
-      `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(termo)}&l=portuguese&cc=br`,
+      `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(toSearchTerm(termo))}&l=portuguese&cc=br`,
     ),
   );
 }

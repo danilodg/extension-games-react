@@ -204,9 +204,10 @@ interface ItemInstantGaming {
 
 export function lerInstantGaming(html: string, alvo: string): Oferta | null {
   const marca = html.indexOf("window.searchResults");
-  if (marca < 0) return null;
+  // a página traz a lista mesmo sem resultado: sem ela, a loja não respondeu direito
+  if (marca < 0) throw new Error("Instant Gaming: página sem a lista de resultados");
   const json = recortarJson(html, html.indexOf("{", marca));
-  if (!json) return null;
+  if (!json) throw new Error("Instant Gaming: lista de resultados incompleta");
   const itens: ItemInstantGaming[] = JSON.parse(json)?.hits ?? [];
   const validos = itens.filter(
     (i) =>

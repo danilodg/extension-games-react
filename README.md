@@ -25,9 +25,12 @@ Instant Gaming) e os ícones oficiais das lojas (`public/lojas/*.png`, tirados d
 ícone de cada site). O destaque mostra a mais barata, o tipo de chave quando a
 loja revende chave de outra plataforma e quanto se economiza em relação à loja da página.
 
+**Loja que não responde:** as outras continuam, e o bloco diz qual ficou de fora, com **Tentar de novo**.
+
 **Favoritos:** a estrela guarda o jogo. A cada 6 horas a extensão confere os
 preços e mostra uma notificação (com o botão **Ver oferta**) quando o menor preço
-cai pelo menos 5%. No popup, o favorito cujo preço caiu na última verificação fica verde.
+cai pelo menos 5% em relação à última verificação (promoção que acaba e volta avisa de novo).
+Se a loja do último preço não responder, o favorito fica como estava. No popup, o favorito cujo preço caiu na última verificação fica verde.
 
 **Aba Buscar (antes de digitar):** mostra, de cima para baixo,
 

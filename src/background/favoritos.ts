@@ -1,4 +1,4 @@
-import type { Favorito, Oferta } from "../tipos";
+import type { Favorito, LojaId, Oferta } from "../tipos";
 import { escolherCapa } from "../lojas/capa";
 import { normalizar } from "../lojas/titulos";
 
@@ -26,23 +26,39 @@ export interface ResultadoVerificacao {
   aviso: Oferta | null;
 }
 
+/** Preço da última verificação; favorito antigo, sem oferta guardada, usa o menor visto. */
+export function lastKnownPrice(favorito: Favorito): number | null {
+  return favorito.ofertaAtual?.preco ?? favorito.menorPreco;
+}
+
 /**
- * Compara a melhor oferta de agora com o menor preço já visto.
- * Avisa quando cai pelo menos QUEDA_MINIMA_PERCENTUAL; o menor preço visto
- * sempre acompanha a queda, então o mesmo preço não gera aviso duas vezes.
+ * Compara a melhor oferta de agora com a da última verificação e avisa quando
+ * cai pelo menos QUEDA_MINIMA_PERCENTUAL. Assim o preço parado não avisa duas
+ * vezes, e a promoção que acabou e voltou avisa de novo.
+ *
+ * Se a loja da última oferta falhou e nenhuma outra está mais barata, o favorito
+ * fica como estava: senão o preço "subiria" agora e "cairia" quando ela voltasse,
+ * com um aviso falso.
  */
 export function verificarFavorito(
   favorito: Favorito,
   ofertas: Oferta[],
   agora: number,
+  falhas: LojaId[] = [],
 ): ResultadoVerificacao {
   const melhor = ofertas[0];
+  const ultimo = lastKnownPrice(favorito);
+  const ultimaLoja = favorito.ofertaAtual?.loja ?? favorito.lojaMenorPreco;
+  const semResposta = ultimaLoja ? falhas.includes(ultimaLoja) : falhas.length > 0 && !melhor;
+  if (semResposta && (!melhor || ultimo === null || melhor.preco >= ultimo)) {
+    return { favorito, aviso: null };
+  }
   if (!melhor) return { favorito: { ...favorito, verificadoEm: agora }, aviso: null };
 
   const anterior = favorito.menorPreco;
   const caiu =
-    anterior !== null &&
-    melhor.preco <= anterior * (1 - QUEDA_MINIMA_PERCENTUAL / 100);
+    ultimo !== null &&
+    melhor.preco <= ultimo * (1 - QUEDA_MINIMA_PERCENTUAL / 100);
   const novoMinimo = anterior === null || melhor.preco < anterior;
 
   return {

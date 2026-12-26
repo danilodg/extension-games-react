@@ -1,4 +1,4 @@
-import type { Favorito, JogoDetectado, Mensagem, Oferta, Sugestao } from "../tipos";
+import type { Favorito, JogoDetectado, Mensagem, Oferta, SearchResult, Sugestao } from "../tipos";
 import type { Promocoes } from "../lojas/promocoes";
 
 type Resposta<T> = { ok: true; dados: T } | { ok: false; erro: string };
@@ -15,7 +15,8 @@ function enviar<T>(msg: Mensagem): Promise<T> {
 }
 
 export const api = {
-  buscar: (titulo: string) => enviar<Oferta[]>({ tipo: "BUSCAR", titulo }),
+  buscar: (titulo: string, forcar = false) =>
+    enviar<SearchResult>({ tipo: "BUSCAR", titulo, forcar }),
   sugerir: (termo: string) => enviar<Sugestao[]>({ tipo: "SUGERIR", termo }),
   abrir: (oferta: Oferta) => enviar<void>({ tipo: "ABRIR", oferta }),
   jogoDetectado: (jogo: JogoDetectado | null) => enviar<null>({ tipo: "JOGO_DETECTADO", jogo }),

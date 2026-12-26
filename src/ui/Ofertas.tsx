@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { LojaId, Oferta } from "../tipos";
 import { formatarPreco, LOJAS } from "../lojas/lojas";
 import { normalizar } from "../lojas/titulos";
 import { api } from "./mensageiro";
-import { economia, lojaDaChave, rotuloChave } from "./regras";
+import { economia, failedStoresNotice, lojaDaChave, rotuloChave } from "./regras";
 
 /** Tema do bloco: o da loja da página, ou "padrao" no popup. */
 export type Tema = LojaId | "padrao";
@@ -37,25 +37,58 @@ export function Estrela({ ativa }: { ativa: boolean }) {
 
 interface UseOfertas {
   ofertas: Oferta[] | null;
+  /** Lojas que não responderam nesta comparação. */
+  falhas: LojaId[];
   erro: boolean;
+  tentando: boolean;
+  tentarDeNovo: () => void;
   favorito: boolean;
   alternarFavorito: () => void;
 }
 
 export function useOfertas(titulo: string | null): UseOfertas {
   const [ofertas, setOfertas] = useState<Oferta[] | null>(null);
+  const [falhas, setFalhas] = useState<LojaId[]>([]);
   const [erro, setErro] = useState(false);
+  const [tentando, setTentando] = useState(false);
+  // resposta de um pedido antigo (outro jogo, tentativa anterior) é ignorada
+  const pedido = useRef(0);
   const [favorito, setFavorito] = useState(false);
+
+  const carregar = useCallback(
+    (forcar: boolean) => {
+      if (!titulo) return;
+      const meu = ++pedido.current;
+      setTentando(true);
+      api
+        .buscar(titulo, forcar)
+        .then((r) => {
+          if (meu !== pedido.current) return;
+          const nenhumaRespondeu = r.falhas.length === Object.keys(LOJAS).length;
+          setErro(nenhumaRespondeu);
+          // sem resposta de ninguém, os preços que já estavam na tela continuam
+          if (!nenhumaRespondeu) setOfertas(r.ofertas);
+          setFalhas(r.falhas);
+        })
+        .catch(() => {
+          if (meu === pedido.current) setErro(true);
+        })
+        .finally(() => {
+          if (meu === pedido.current) setTentando(false);
+        });
+    },
+    [titulo],
+  );
+
+  const tentarDeNovo = useCallback(() => carregar(true), [carregar]);
 
   useEffect(() => {
     if (!titulo) return;
     let ativo = true;
     setOfertas(null);
+    setFalhas([]);
     setErro(false);
-    api
-      .buscar(titulo)
-      .then((o) => ativo && setOfertas(o))
-      .catch(() => ativo && setErro(true));
+    carregar(false);
     api
       .favoritos()
       .then((f) => ativo && setFavorito(f.some((x) => x.chave === normalizar(titulo))))
@@ -63,7 +96,7 @@ export function useOfertas(titulo: string | null): UseOfertas {
     return () => {
       ativo = false;
     };
-  }, [titulo]);
+  }, [titulo, carregar]);
 
   const alternarFavorito = useCallback(() => {
     if (!titulo) return;
@@ -73,7 +106,7 @@ export function useOfertas(titulo: string | null): UseOfertas {
       .catch(() => undefined);
   }, [titulo, ofertas]);
 
-  return { ofertas, erro, favorito, alternarFavorito };
+  return { ofertas, falhas, erro, tentando, tentarDeNovo, favorito, alternarFavorito };
 }
 
 /** Selo "chave Steam" quando a loja revende chave de outra plataforma. */
@@ -99,7 +132,10 @@ interface BlocoOfertasProps extends UseOfertas {
 export function BlocoOfertas({
   titulo,
   ofertas,
+  falhas,
   erro,
+  tentando,
+  tentarDeNovo,
   favorito,
   alternarFavorito,
   lojaAtual,
@@ -109,6 +145,10 @@ export function BlocoOfertas({
   const melhor = ofertas?.[0];
   const resto = ofertas?.slice(1) ?? [];
   const eco = economia(ofertas, lojaAtual);
+
+  const aviso = erro
+    ? "Não deu para consultar as lojas agora."
+    : ofertas && failedStoresNotice(falhas, ofertas.length > 0);
 
   let cabecalho: ReactNode;
   if (erro) cabecalho = <>Preços em reais</>;
@@ -132,7 +172,6 @@ export function BlocoOfertas({
         </button>
       </header>
 
-      {erro && <p className="pj-vazio">Não deu para consultar as lojas agora.</p>}
       {!erro && !ofertas && (
         <div className="pj-nv-corpo">
           <div className="pj-esqueleto pj-esqueleto-g" />
@@ -140,7 +179,7 @@ export function BlocoOfertas({
           <div className="pj-esqueleto" />
         </div>
       )}
-      {!erro && ofertas?.length === 0 && (
+      {!erro && ofertas?.length === 0 && falhas.length === 0 && (
         <p className="pj-vazio">Nenhuma loja vende este jogo para o Brasil agora.</p>
       )}
 
@@ -205,6 +244,15 @@ export function BlocoOfertas({
               <span className="pj-nv-p">{formatarPreco(o.preco)}</span>
             </button>
           ))}
+        </div>
+      )}
+
+      {aviso && (
+        <div className="pj-nv-falha" role="status">
+          <span>{aviso}</span>
+          <button onClick={tentarDeNovo} disabled={tentando}>
+            {tentando ? "Tentando…" : "Tentar de novo"}
+          </button>
         </div>
       )}
 

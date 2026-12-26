@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Favorito, LojaId, Oferta } from "./tipos";
 import { montarLinkAfiliado } from "./config/afiliados";
 import { novoFavorito, verificarFavorito } from "./background/favoritos";
-import { economia, favoritosEmPromocao, lojaDaChave, resumoFavorito, rotuloChave } from "./ui/regras";
+import { economia, failedStoresNotice, favoritosEmPromocao, lojaDaChave, resumoFavorito, rotuloChave } from "./ui/regras";
 
 const vazio: Record<LojaId, string> = { steam: "", epic: "", gog: "", nuuvem: "", instantgaming: "" };
 
@@ -58,6 +58,32 @@ describe("favoritos", () => {
     const primeira = verificarFavorito(base, [oferta(80)], 1);
     const segunda = verificarFavorito(primeira.favorito, [oferta(80)], 2);
     expect(segunda.aviso).toBeNull();
+  });
+
+  it("avisa de novo quando a promoção acaba e volta", () => {
+    const promo = verificarFavorito(base, [oferta(20)], 1).favorito;
+    const acabou = verificarFavorito(promo, [oferta(50)], 2);
+    expect(acabou.aviso).toBeNull();
+    const voltou = verificarFavorito(acabou.favorito, [oferta(20)], 3);
+    expect(voltou.aviso?.preco).toBe(20);
+    expect(voltou.favorito.menorPreco).toBe(20);
+  });
+
+  it("loja mais barata fora do ar e de volta não vira aviso falso", () => {
+    const barato = verificarFavorito(base, [oferta(20, "gog"), oferta(50, "steam")], 1).favorito;
+    const semGog = verificarFavorito(barato, [oferta(50, "steam")], 2, ["gog"]);
+    expect(semGog).toEqual({ favorito: barato, aviso: null });
+    expect(verificarFavorito(semGog.favorito, [oferta(20, "gog")], 3).aviso).toBeNull();
+  });
+
+  it("avisa se outra loja ficou mais barata, mesmo com a anterior fora do ar", () => {
+    const r = verificarFavorito(base, [oferta(60, "steam")], 1, ["epic"]);
+    expect(r.aviso).toMatchObject({ loja: "steam", preco: 60 });
+  });
+
+  it("nenhuma loja respondeu: não marca como conferido", () => {
+    const r = verificarFavorito(base, [], 9, ["steam", "epic", "gog", "nuuvem", "instantgaming"]);
+    expect(r.favorito.verificadoEm).toBe(0);
   });
 
   it("preço subindo não mexe no menor visto", () => {
@@ -147,6 +173,23 @@ describe("economia em relação à loja da página", () => {
     expect(economia(lista, "epic")).toBe(0);
     expect(economia(lista)).toBe(0);
     expect(economia(null, "steam")).toBe(0);
+  });
+});
+
+describe("aviso de loja que não respondeu", () => {
+  it("nada a avisar quando todas responderam", () => {
+    expect(failedStoresNotice([], true)).toBeNull();
+  });
+
+  it("diz quais lojas ficaram de fora", () => {
+    expect(failedStoresNotice(["gog"], true)).toBe("GOG não respondeu agora. O menor preço pode estar lá.");
+    expect(failedStoresNotice(["steam", "gog"], true)).toBe(
+      "Steam e GOG não responderam agora. O menor preço pode estar nelas.",
+    );
+  });
+
+  it("sem nenhuma oferta, não afirma que o jogo não está à venda", () => {
+    expect(failedStoresNotice(["gog"], false)).toBe("GOG não respondeu agora. O jogo pode estar à venda lá.");
   });
 });
 

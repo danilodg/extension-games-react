@@ -16,6 +16,12 @@ export interface Oferta {
   chave?: string;
 }
 
+/** Resposta da comparação: as ofertas e as lojas que não deu para consultar. */
+export interface SearchResult {
+  ofertas: Oferta[];
+  falhas: LojaId[];
+}
+
 export interface JogoDetectado {
   titulo: string;
   loja: LojaId;
@@ -41,7 +47,7 @@ export interface Sugestao {
 }
 
 export type Mensagem =
-  | { tipo: "BUSCAR"; titulo: string }
+  | { tipo: "BUSCAR"; titulo: string; forcar?: boolean }
   | { tipo: "SUGERIR"; termo: string }
   | { tipo: "ABRIR"; oferta: Oferta }
   | { tipo: "JOGO_DETECTADO"; jogo: JogoDetectado | null }

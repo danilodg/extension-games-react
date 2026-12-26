@@ -1,5 +1,6 @@
 // Regras puras do visual (sem React nem chrome.*), testadas em src/regras.test.ts.
 import type { Favorito, LojaId, Oferta } from "../tipos";
+import { LOJAS } from "../lojas/lojas";
 
 const LOJA_DA_CHAVE: [RegExp, LojaId][] = [
   [/steam/i, "steam"],
@@ -33,6 +34,17 @@ export function economia(ofertas: Oferta[] | null | undefined, lojaAtual?: LojaI
   const aqui = ofertas.find((o) => o.loja === lojaAtual);
   if (!aqui) return 0;
   return Math.max(0, Math.round((aqui.preco - melhor.preco) * 100) / 100);
+}
+
+/** Frase para as lojas que não responderam; nulo quando todas responderam. */
+export function failedStoresNotice(falhas: LojaId[], temOfertas: boolean): string | null {
+  if (falhas.length === 0) return null;
+  const nomes = falhas.map((l) => LOJAS[l].nome);
+  const uma = nomes.length === 1;
+  const lista = uma ? nomes[0] : `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`;
+  const inicio = `${lista} não ${uma ? "respondeu" : "responderam"} agora.`;
+  if (!temOfertas) return `${inicio} O jogo pode estar à venda ${uma ? "lá" : "nelas"}.`;
+  return `${inicio} O menor preço pode estar ${uma ? "lá" : "nelas"}.`;
 }
 
 export interface ResumoFavorito {

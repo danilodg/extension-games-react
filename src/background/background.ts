@@ -1,12 +1,14 @@
-import type { Favorito, JogoDetectado, Mensagem, Oferta } from "../tipos";
+import type { Favorito, JogoDetectado, Mensagem, Oferta, SearchResult } from "../tipos";
 import { buscarOfertas, buscarPromocoes, sugerirJogos } from "../lojas/buscar";
 import type { Promocoes } from "../lojas/promocoes";
 import { formatarPreco, LOJAS } from "../lojas/lojas";
 import { normalizar } from "../lojas/titulos";
 import { montarLinkAfiliado } from "../config/afiliados";
-import { novoFavorito, verificarFavorito } from "./favoritos";
+import { lastKnownPrice, novoFavorito, verificarFavorito } from "./favoritos";
 
 const CACHE_MS = 30 * 60 * 1000;
+/** Com alguma loja falhando, a comparação vale bem menos tempo. */
+const CACHE_FALHA_MS = 2 * 60 * 1000;
 const CACHE_PROMOCOES_MS = 3 * 60 * 60 * 1000;
 /** Com alguma loja falhando, tenta de novo bem antes. */
 const CACHE_PROMOCOES_FALHA_MS = 10 * 60 * 1000;
@@ -14,17 +16,20 @@ const ALARME_FAVORITOS = "verificar-favoritos";
 const INTERVALO_FAVORITOS_MIN = 6 * 60;
 
 // ---------- busca com cache (storage.session some ao fechar o navegador) ----------
-async function ofertasComCache(titulo: string, forcar = false): Promise<Oferta[]> {
+async function ofertasComCache(titulo: string, forcar = false): Promise<SearchResult> {
   const chave = `ofertas:${normalizar(titulo)}`;
   if (!forcar) {
     const salvo = (await chrome.storage.session.get(chave))[chave] as
-      | { em: number; ofertas: Oferta[] }
+      | (SearchResult & { em: number })
       | undefined;
-    if (salvo && Date.now() - salvo.em < CACHE_MS) return salvo.ofertas;
+    const validade = salvo?.falhas.length ? CACHE_FALHA_MS : CACHE_MS;
+    if (salvo && Date.now() - salvo.em < validade) {
+      return { ofertas: salvo.ofertas, falhas: salvo.falhas };
+    }
   }
-  const ofertas = await buscarOfertas(titulo);
-  await chrome.storage.session.set({ [chave]: { em: Date.now(), ofertas } });
-  return ofertas;
+  const resultado = await buscarOfertas(titulo);
+  await chrome.storage.session.set({ [chave]: { em: Date.now(), ...resultado } });
+  return resultado;
 }
 
 // ---------- promoções do momento (tela inicial da aba Buscar), cache de 3 h ----------
@@ -69,8 +74,8 @@ async function verificarFavoritos(): Promise<Favorito[]> {
   const favoritos = await lerFavoritos();
   const atualizados: Favorito[] = [];
   for (const fav of favoritos) {
-    const ofertas = await ofertasComCache(fav.titulo, true);
-    const { favorito, aviso } = verificarFavorito(fav, ofertas, Date.now());
+    const { ofertas, falhas } = await ofertasComCache(fav.titulo, true);
+    const { favorito, aviso } = verificarFavorito(fav, ofertas, Date.now(), falhas);
     atualizados.push(favorito);
     if (aviso) await avisarPromocao(fav, aviso);
   }
@@ -84,7 +89,7 @@ async function verificarFavoritos(): Promise<Favorito[]> {
 
 async function avisarPromocao(fav: Favorito, oferta: Oferta): Promise<void> {
   const id = `promo:${fav.chave}:${Date.now()}`;
-  const anterior = fav.menorPreco;
+  const anterior = lastKnownPrice(fav);
   const antes = anterior !== null ? ` (antes ${formatarPreco(anterior)})` : "";
   const queda =
     anterior !== null && anterior > 0 ? Math.round((1 - oferta.preco / anterior) * 100) : 0;
@@ -135,7 +140,9 @@ chrome.alarms.onAlarm.addListener((alarme) => {
 async function atualizarSelo(abaId: number, jogo: JogoDetectado | null): Promise<void> {
   await chrome.action.setBadgeText({ tabId: abaId, text: "" });
   if (!jogo) return;
-  const ofertas = await ofertasComCache(jogo.titulo);
+  const { ofertas, falhas } = await ofertasComCache(jogo.titulo);
+  // sem o preço da loja da página não dá para dizer que fora dela é melhor
+  if (falhas.includes(jogo.loja)) return;
   const melhor = ofertas[0];
   const naLoja = ofertas.find((o) => o.loja === jogo.loja);
   if (melhor && melhor.loja !== jogo.loja && (!naLoja || melhor.preco < naLoja.preco)) {
@@ -149,7 +156,7 @@ chrome.runtime.onMessage.addListener((msg: Mensagem, remetente, responder) => {
   const tratar = async (): Promise<unknown> => {
     switch (msg.tipo) {
       case "BUSCAR":
-        return ofertasComCache(msg.titulo);
+        return ofertasComCache(msg.titulo, msg.forcar);
       case "SUGERIR":
         return sugerirJogos(msg.termo);
       case "ABRIR":

@@ -17,6 +17,18 @@ export function normalizar(titulo: string): string {
     .trim();
 }
 
+/**
+ * Nome como vai para a busca das lojas. Travessão faz a Steam não achar nada e
+ * "™" faz o mesmo na Instant Gaming, então os dois saem.
+ */
+export function toSearchTerm(titulo: string): string {
+  return titulo
+    .replace(/[™®©]/g, "")
+    .replace(/[\u2010-\u2015]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** 100 = mesmo título; 80 = mesmo jogo em outra edição; 0 = outro produto. */
 export function pontuar(alvo: string, candidato: string): number {
   const a = normalizar(alvo);
